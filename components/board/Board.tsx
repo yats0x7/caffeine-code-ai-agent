@@ -2,7 +2,7 @@
 
 import katex from "katex";
 import "katex/dist/katex.min.css";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import type { BoardStep } from "@/lib/schema";
 import { Check, Cross } from "../Icons";
 import { Graph } from "./Graph";
@@ -98,13 +98,14 @@ function Table({ headers, rows }: { headers: string[]; rows: string[][] }) {
 function CheckCard({
   step,
   answerable,
+  picked,
   onAnswer,
 }: {
   step: Extract<BoardStep, { kind: "check" }>;
   answerable: boolean;
-  onAnswer?: (correct: boolean) => void;
+  picked: number | null;
+  onAnswer?: (choice: number) => void;
 }) {
-  const [picked, setPicked] = useState<number | null>(null);
   const done = picked !== null;
   return (
     <div className="rounded-xl border-2 border-dashed border-ink/40 p-4">
@@ -120,10 +121,7 @@ function CheckCard({
               key={i}
               type="button"
               disabled={!answerable || done}
-              onClick={() => {
-                setPicked(i);
-                onAnswer?.(right);
-              }}
+              onClick={() => onAnswer?.(i)}
               className={`rise-in flex items-center justify-between gap-2 rounded-lg border-2 px-3 py-2 text-left font-hand text-lg transition-colors ${
                 state === "right"
                   ? "border-leaf bg-leaf/10 text-leaf"
@@ -150,11 +148,13 @@ function CheckCard({
 export function BoardItem({
   step,
   answerable = false,
+  picked = null,
   onAnswer,
 }: {
   step: BoardStep;
   answerable?: boolean;
-  onAnswer?: (correct: boolean) => void;
+  picked?: number | null;
+  onAnswer?: (choice: number) => void;
 }) {
   switch (step.kind) {
     case "heading":
@@ -197,7 +197,7 @@ export function BoardItem({
         </div>
       );
     case "check":
-      return <CheckCard step={step} answerable={answerable} onAnswer={onAnswer} />;
+      return <CheckCard step={step} answerable={answerable} picked={picked} onAnswer={onAnswer} />;
     case "formula":
       return <Formula latex={step.latex} caption={step.caption} />;
     case "graph":
@@ -214,13 +214,15 @@ export function Board({
   counter,
   entries,
   activeKey,
+  picks = {},
   onAnswer,
 }: {
   title: string;
   counter?: string;
   entries: BoardEntry[];
   activeKey: string | null;
-  onAnswer?: (key: string, correct: boolean) => void;
+  picks?: Record<string, number>;
+  onAnswer?: (key: string, choice: number) => void;
 }) {
   const text = entries.filter((e) => !FIGURES.has(e.step.kind));
   const figures = entries.filter((e) => FIGURES.has(e.step.kind));
@@ -255,6 +257,7 @@ export function Board({
               <BoardItem
                 step={e.step}
                 answerable={e.key === activeKey}
+                picked={picks[e.key] ?? null}
                 onAnswer={(c) => onAnswer?.(e.key, c)}
               />
             </div>

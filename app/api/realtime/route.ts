@@ -3,6 +3,7 @@ import { teacherContext } from "@/lib/ask";
 import { config, isLive } from "@/lib/config";
 import { openai } from "@/lib/openai";
 import { friendlyError } from "@/lib/prepare";
+import { limited, tooMany } from "@/lib/rate-limit";
 import { BoardStepSchema } from "@/lib/schema";
 import { getLesson, isLessonId } from "@/lib/store";
 
@@ -22,6 +23,11 @@ export async function POST(req: Request) {
   }
   const lesson = await getLesson(body.lessonId);
   if (!lesson) return Response.json({ error: "Lesson not found" }, { status: 404 });
+  // the sample lesson answers from its recordings; live voice is for real lessons only
+  if (lesson.sample) {
+    return Response.json({ error: "The sample lesson takes typed questions only." }, { status: 409 });
+  }
+  if (limited(req, "realtime", 30, 10 * 60_000)) return tooMany();
 
   const instructions = `You are the student's teacher, "Prof. Mug", in a one-on-one video call called Office Hours. The prepared lesson is paused because the student wants to ask something.
 

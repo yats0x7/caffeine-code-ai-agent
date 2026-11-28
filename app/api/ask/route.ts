@@ -1,6 +1,7 @@
 import { answerFromLesson, answerLive } from "@/lib/ask";
 import { isLive } from "@/lib/config";
 import { friendlyError } from "@/lib/prepare";
+import { limited, tooMany } from "@/lib/rate-limit";
 import { getLesson, isLessonId } from "@/lib/store";
 
 // Typed questions. Spoken ones go through /api/realtime instead.
@@ -18,6 +19,7 @@ export async function POST(req: Request) {
   if (!isLive() || lesson.sample) {
     return Response.json(answerFromLesson(lesson, question));
   }
+  if (limited(req, "ask", 60, 10 * 60_000)) return tooMany();
   try {
     return Response.json(await answerLive(lesson, body.stepId ?? null, question));
   } catch (err) {

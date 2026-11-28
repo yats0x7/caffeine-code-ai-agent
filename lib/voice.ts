@@ -65,11 +65,18 @@ class Voice {
       this.finish = resolve;
       if (url && this.el) {
         const el = this.el;
+        // onerror and play().catch often both fire for one bad clip: fall back once
+        let fellBack = false;
+        const fallback = () => {
+          if (fellBack) return;
+          fellBack = true;
+          this.speak(text, token);
+        };
         el.src = url;
         el.playbackRate = this.rate;
         el.onended = () => this.done("ended", token);
-        el.onerror = () => this.speak(text, token);
-        el.play().catch(() => this.speak(text, token));
+        el.onerror = fallback;
+        el.play().catch(fallback);
       } else {
         this.speak(text, token);
       }
@@ -85,7 +92,7 @@ class Voice {
     const end = () => {
       const left = minMs - (performance.now() - started);
       if (left > 0) {
-        this.syntheticOn = false;
+        if (token === this.token) this.syntheticOn = false;
         window.setTimeout(() => this.done("ended", token), left);
       } else this.done("ended", token);
     };

@@ -6,7 +6,7 @@ import { openai } from "./openai";
 import { LessonDraftSchema, fromDraft, speechSegments, type Lesson } from "./schema";
 import { saveAudio, saveLesson, saveStatus } from "./store";
 
-const MAX_NOTES_CHARS = 60_000;
+export const MAX_NOTES_CHARS = 60_000;
 
 export async function notesFromUpload(file: File): Promise<string> {
   const buf = new Uint8Array(await file.arrayBuffer());
@@ -60,15 +60,24 @@ async function speak(text: string) {
   return Buffer.from(await res.arrayBuffer());
 }
 
+// Runs fn over items, `size` at a time. The first error stops every worker.
 async function pool<T>(items: T[], size: number, fn: (item: T) => Promise<void>) {
   let next = 0;
+  let failed = false;
   const workers = Array.from({ length: Math.min(size, items.length) }, async () => {
-    while (next < items.length) {
+    while (!failed && next < items.length) {
       const item = items[next++];
-      await fn(item);
+      try {
+        await fn(item);
+      } catch (err) {
+        failed = true;
+        throw err;
+      }
     }
   });
-  await Promise.all(workers);
+  const results = await Promise.allSettled(workers);
+  const err = results.find((r) => r.status === "rejected");
+  if (err) throw (err as PromiseRejectedResult).reason;
 }
 
 export async function prepareLesson(id: string, notes: string) {

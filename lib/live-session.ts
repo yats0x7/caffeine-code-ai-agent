@@ -44,7 +44,13 @@ export async function startLiveSession(
   const mic = await navigator.mediaDevices.getUserMedia({
     audio: { echoCancellation: true, noiseSuppression: true },
   });
-  const pc = new RTCPeerConnection();
+  let pc: RTCPeerConnection;
+  try {
+    pc = new RTCPeerConnection();
+  } catch (e) {
+    mic.getTracks().forEach((t) => t.stop());
+    throw e;
+  }
   const out = new Audio();
   out.autoplay = true;
 
@@ -116,22 +122,34 @@ export async function startLiveSession(
     if (dc.readyState === "open") dc.send(JSON.stringify(event));
   }
 
-  const offer = await pc.createOffer();
-  await pc.setLocalDescription(offer);
-  const sdp = await fetch("https://api.openai.com/v1/realtime/calls", {
-    method: "POST",
-    body: offer.sdp,
-    headers: { Authorization: `Bearer ${body.secret}`, "Content-Type": "application/sdp" },
-  });
-  if (!sdp.ok) {
+  pc.onconnectionstatechange = () => {
+    if (pc.connectionState === "failed" || pc.connectionState === "disconnected") {
+      h.onError("The voice connection dropped. Type your question, or go back and ask again.");
+    }
+  };
+
+  try {
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    const sdp = await fetch("https://api.openai.com/v1/realtime/calls", {
+      method: "POST",
+      body: offer.sdp,
+      headers: { Authorization: `Bearer ${body.secret}`, "Content-Type": "application/sdp" },
+    });
+    if (!sdp.ok) throw new Error("OpenAI didn't accept the voice connection");
+    await pc.setRemoteDescription({ type: "answer", sdp: await sdp.text() });
+  } catch (e) {
+    // never leave the mic on after a failed connect
     mic.getTracks().forEach((t) => t.stop());
+    pc.onconnectionstatechange = null;
     pc.close();
-    throw new Error("OpenAI didn't accept the voice connection");
+    voice().attachStream(null);
+    throw e instanceof Error ? e : new Error("Voice didn't connect");
   }
-  await pc.setRemoteDescription({ type: "answer", sdp: await sdp.text() });
 
   return {
     stop() {
+      pc.onconnectionstatechange = null;
       try {
         dc.close();
       } catch {}

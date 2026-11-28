@@ -23,7 +23,12 @@ export function PreparingScreen({
   useEffect(() => {
     let alive = true;
     let timer = 0;
+    const started = Date.now();
     const poll = async () => {
+      if (Date.now() - started > 8 * 60_000) {
+        setStatus({ state: "failed", error: "Preparing took more than 8 minutes. Try a shorter set of notes." });
+        return;
+      }
       try {
         const res = await fetch(`/api/lessons/${id}`, { cache: "no-store" });
         const body = (await res.json()) as { status?: LessonStatus; lesson?: ClientLesson };

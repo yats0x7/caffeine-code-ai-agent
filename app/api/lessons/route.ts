@@ -2,7 +2,8 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { after } from "next/server";
 import { isLive } from "@/lib/config";
-import { notesFromUpload, prepareLesson } from "@/lib/prepare";
+import { MAX_NOTES_CHARS, notesFromUpload, prepareLesson } from "@/lib/prepare";
+import { limited, tooMany } from "@/lib/rate-limit";
 import { sampleLesson } from "@/lib/sample-lesson";
 import { newLessonId, saveLesson, saveStatus } from "@/lib/store";
 
@@ -11,6 +12,10 @@ export const maxDuration = 300;
 const MAX_UPLOAD = 15 * 1024 * 1024;
 
 export async function POST(req: Request) {
+  // refuse oversized bodies before reading them into memory
+  if (Number(req.headers.get("content-length") ?? 0) > MAX_UPLOAD + 64 * 1024) {
+    return Response.json({ error: "That file is over 15 MB. Try a smaller PDF." }, { status: 413 });
+  }
   let form: FormData;
   try {
     form = await req.formData();
@@ -28,8 +33,10 @@ export async function POST(req: Request) {
     return Response.json({ id, sample: true });
   }
 
+  if (limited(req, "lessons", 6, 10 * 60_000)) return tooMany();
+
   const file = form.get("file");
-  const pasted = String(form.get("text") ?? "").trim();
+  const pasted = String(form.get("text") ?? "").trim().slice(0, MAX_NOTES_CHARS);
   let notes = pasted;
   if (file instanceof File && file.size > 0) {
     if (file.size > MAX_UPLOAD) {

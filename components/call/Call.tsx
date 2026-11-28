@@ -110,7 +110,10 @@ export function Call({
   const [thinking, setThinking] = useState(false);
   const [post, setPost] = useState<(number | null)[]>(() => lesson.quiz.map(() => null));
   const [picked, setPicked] = useState<number | null>(null);
+  const [picks, setPicks] = useState<Record<string, number>>({});
   const session = useRef<LiveSession | null>(null);
+  // bumped whenever a question ends or the call closes, so late async work can tell it's stale
+  const askGen = useRef(0);
   const answerCount = useRef(0);
   const postRef = useRef(post);
   const clock = useClock();
@@ -156,6 +159,11 @@ export function Call({
         const step = lesson.concepts[item.ci].steps[item.si];
         if ((await say(step.id, step.say)) === "stopped" || cancelled) return;
         if (step.board.kind === "check") {
+          setPicks((p) => {
+            const rest = { ...p };
+            delete rest[step.id];
+            return rest;
+          });
           setWaitingCheck(step.id);
           setCaption({ who: "Prof. Mug", text: "Pick an answer on the board." });
           return;
@@ -178,19 +186,28 @@ export function Call({
   }, [item, asking, lesson, say, next, onEnd]);
 
   useEffect(() => () => voice().stop(), []);
-  useEffect(() => () => session.current?.stop(), []);
+  useEffect(
+    () => () => {
+      askGen.current++;
+      session.current?.stop();
+    },
+    [],
+  );
 
-  async function answerCheck(key: string, correct: boolean) {
+  async function answerCheck(key: string, choice: number) {
     if (key !== waitingCheck || item.kind !== "step") return;
-    setWaitingCheck(null);
     const step = lesson.concepts[item.ci].steps[item.si];
     if (step.board.kind !== "check") return;
+    const correct = choice === step.board.answerIndex;
+    setPicks((p) => ({ ...p, [key]: choice }));
+    setWaitingCheck(null);
+    const gen = askGen.current;
     const lead = correct ? "That's right. " : "Not quite. ";
     setCaption({ who: "Prof. Mug", text: lead + step.board.explanation });
     const r = await voice().play(lesson.audio[stepExplainId(step.id)], lead + step.board.explanation);
     if (r === "ended") {
       await sleep(500);
-      next();
+      if (gen === askGen.current) next();
     }
   }
 
@@ -228,19 +245,27 @@ export function Call({
       return;
     }
     setAsking("connecting");
+    const gen = ++askGen.current;
     try {
       const stepId = item.kind === "step" ? lesson.concepts[item.ci].steps[item.si].id : null;
-      session.current = await startLiveSession(lesson.id, stepId, {
+      const s = await startLiveSession(lesson.id, stepId, {
         onBoard: addAnswerToBoard,
         onTeacherText: (text) => setCaption({ who: "Prof. Mug", text }),
         onStudentText: (text) => setCaption({ who: name || "You", text }),
         onSpeaking: () => {},
         onError: (m) => setAskError(m),
       });
+      if (gen !== askGen.current) {
+        // the student left or went back while the mic was connecting
+        s.stop();
+        return;
+      }
+      session.current = s;
       setMuted(false);
       setVoiceOn(true);
       setAsking("open");
     } catch (e) {
+      if (gen !== askGen.current) return;
       setAskError(
         `${e instanceof Error ? e.message : "Voice didn't connect"}. You can type your question instead.`,
       );
@@ -249,6 +274,7 @@ export function Call({
   }
 
   function backToLesson() {
+    askGen.current++;
     session.current?.stop();
     session.current = null;
     setVoiceOn(false);
@@ -267,6 +293,7 @@ export function Call({
       return;
     }
     setThinking(true);
+    const gen = askGen.current;
     try {
       const stepId = item.kind === "step" ? lesson.concepts[item.ci].steps[item.si].id : null;
       const res = await fetch("/api/ask", {
@@ -281,16 +308,21 @@ export function Call({
         error?: string;
       };
       if (!res.ok || !body.say) throw new Error(body.error ?? "No answer came back");
+      if (gen !== askGen.current) return;
       if (body.board) addAnswerToBoard(body.board);
       setThinking(false);
       setCaption({ who: "Prof. Mug", text: body.say });
       const clips = (body.clips ?? []).filter((c) => lesson.audio[c]);
       if (clips.length && clips.length === body.clips?.length) {
-        for (const c of clips) if ((await voice().play(lesson.audio[c], body.say)) === "stopped") break;
+        for (const c of clips) {
+          if (gen !== askGen.current) break;
+          if ((await voice().play(lesson.audio[c], body.say)) === "stopped") break;
+        }
       } else {
         await voice().play(undefined, body.say);
       }
     } catch (e) {
+      if (gen !== askGen.current) return;
       setThinking(false);
       setAskError(e instanceof Error ? e.message : "Couldn't get an answer");
     }
@@ -359,6 +391,7 @@ export function Call({
               counter={`Part ${conceptIndex + 1} of ${lesson.concepts.length}`}
               entries={entries}
               activeKey={waitingCheck}
+              picks={picks}
               onAnswer={answerCheck}
             />
           )}

@@ -27,7 +27,7 @@ function dir(id: string) {
 
 async function writeJson(file: string, value: unknown) {
   // write then rename so a reader never sees half a file
-  const tmp = `${file}.${process.pid}.tmp`;
+  const tmp = `${file}.${randomBytes(6).toString("hex")}.tmp`;
   await writeFile(tmp, JSON.stringify(value, null, 2));
   await rename(tmp, file);
 }
@@ -42,6 +42,8 @@ async function readJson<T>(file: string): Promise<T | null> {
 
 export async function saveStatus(id: string, status: LessonStatus) {
   await mkdir(dir(id), { recursive: true });
+  // a failed lesson stays failed, whatever a straggling worker writes later
+  if (status.state !== "failed" && (await getStatus(id))?.state === "failed") return;
   await writeJson(path.join(dir(id), "status.json"), status);
 }
 
