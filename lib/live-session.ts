@@ -54,9 +54,11 @@ export async function startLiveSession(
   const out = new Audio();
   out.autoplay = true;
 
+  let remote: MediaStream | null = null;
   pc.ontrack = (e) => {
-    out.srcObject = e.streams[0];
-    voice().attachStream(e.streams[0]);
+    remote = e.streams[0];
+    out.srcObject = remote;
+    voice().attachStream(remote);
   };
   pc.addTrack(mic.getAudioTracks()[0], mic);
 
@@ -123,6 +125,7 @@ export async function startLiveSession(
   }
 
   pc.onconnectionstatechange = () => {
+    if (pc.connectionState === "failed") mic.getTracks().forEach((t) => t.stop());
     if (pc.connectionState === "failed" || pc.connectionState === "disconnected") {
       h.onError("The voice connection dropped. Type your question, or go back and ask again.");
     }
@@ -143,7 +146,7 @@ export async function startLiveSession(
     mic.getTracks().forEach((t) => t.stop());
     pc.onconnectionstatechange = null;
     pc.close();
-    voice().attachStream(null);
+    voice().detachStream(remote);
     throw e instanceof Error ? e : new Error("Voice didn't connect");
   }
 
@@ -156,7 +159,7 @@ export async function startLiveSession(
       pc.close();
       mic.getTracks().forEach((t) => t.stop());
       out.srcObject = null;
-      voice().attachStream(null);
+      voice().detachStream(remote);
       h.onSpeaking(false);
     },
     setMuted(muted) {

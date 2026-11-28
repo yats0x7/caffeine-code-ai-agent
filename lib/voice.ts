@@ -136,8 +136,16 @@ class Voice {
   }
 
   // Live session audio arrives as a stream; we only listen to it for loudness.
+  private attached: MediaStream | null = null;
+
+  // stop listening to this stream, unless a newer one has replaced it
+  detachStream(stream: MediaStream | null) {
+    if (stream && this.attached === stream) this.attachStream(null);
+  }
+
   attachStream(stream: MediaStream | null) {
     this.unlock();
+    this.attached = stream;
     this.streamSource?.disconnect();
     this.streamSource = null;
     if (stream && this.ctx) {

@@ -12,8 +12,11 @@ export const maxDuration = 300;
 const MAX_UPLOAD = 15 * 1024 * 1024;
 
 export async function POST(req: Request) {
-  // refuse oversized bodies before reading them into memory
-  if (Number(req.headers.get("content-length") ?? 0) > MAX_UPLOAD + 64 * 1024) {
+  if (limited(req, "create", 20, 10 * 60_000)) return tooMany();
+  // refuse oversized or unsized bodies before reading them into memory
+  const length = req.headers.get("content-length");
+  if (!length) return Response.json({ error: "Upload size is missing." }, { status: 411 });
+  if (Number(length) > MAX_UPLOAD + 64 * 1024) {
     return Response.json({ error: "That file is over 15 MB. Try a smaller PDF." }, { status: 413 });
   }
   let form: FormData;

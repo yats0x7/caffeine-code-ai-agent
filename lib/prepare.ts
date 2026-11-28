@@ -56,7 +56,7 @@ async function speak(text: string) {
     instructions:
       "Speak like a friendly, upbeat college teacher in a one-on-one session. Clear, warm, unhurried.",
     response_format: "mp3",
-  });
+  }, { timeout: 60_000, maxRetries: 1 });
   return Buffer.from(await res.arrayBuffer());
 }
 

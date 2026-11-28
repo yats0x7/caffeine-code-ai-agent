@@ -240,12 +240,12 @@ export function Call({
     setAskError(null);
     setTyped("");
     setCaption(null);
+    const gen = ++askGen.current;
     if (!useLive) {
       setAsking("open");
       return;
     }
     setAsking("connecting");
-    const gen = ++askGen.current;
     try {
       const stepId = item.kind === "step" ? lesson.concepts[item.ci].steps[item.si].id : null;
       const s = await startLiveSession(lesson.id, stepId, {

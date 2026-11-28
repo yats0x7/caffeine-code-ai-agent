@@ -17,7 +17,7 @@ export async function GET(req: Request, ctx: RouteContext<"/api/lessons/[id]/aud
   };
 
   const range = req.headers.get("range")?.match(/^bytes=(\d*)-(\d*)$/);
-  if (!range) {
+  if (!range || (!range[1] && !range[2])) {
     return new Response(new Uint8Array(data), { headers: { ...headers, "Content-Length": String(size) } });
   }
 
