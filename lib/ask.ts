@@ -3,6 +3,7 @@ import { z } from "zod";
 import { zodTextFormat } from "openai/helpers/zod";
 import { config } from "./config";
 import { openai } from "./openai";
+import { checkGraph } from "./graph-check";
 import { SAMPLE_EXTRA_LINES } from "./sample-lesson";
 import { BoardStepSchema, normalizeStep, type BoardStep, type Lesson, type Step } from "./schema";
 
@@ -46,7 +47,7 @@ export async function answerLive(lesson: Lesson, stepId: string | null, question
   });
   const out = res.output_parsed;
   if (!out) throw new Error("No answer came back");
-  return { say: out.say, board: out.board ? normalizeStep(out.board) : null };
+  return { say: out.say, board: out.board ? checkGraph(normalizeStep(out.board)) : null };
 }
 
 const STOP = new Set(

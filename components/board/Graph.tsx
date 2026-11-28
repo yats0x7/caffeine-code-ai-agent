@@ -8,7 +8,7 @@ import { useMemo, useRef, useState } from "react";
 const SERIES = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100"];
 const W = 560;
 const H = 320;
-const PAD = { l: 52, r: 92, t: 16, b: 44 };
+const PAD = { l: 52, t: 16, b: 44 };
 const SAMPLES = 160;
 
 type Curve = { expr: string; label: string };
@@ -47,6 +47,9 @@ export function Graph({
   const svg = useRef<SVGSVGElement>(null);
   const [hover, setHover] = useState<number | null>(null);
 
+  // room on the right for the longest end label (Kalam bold at 16px is about 8.6px a character)
+  const padR = Math.min(200, 28 + Math.max(4, ...curves.map((c) => c.label.length)) * 8.6);
+
   const plot = useMemo(() => {
     const series = curves.slice(0, SERIES.length).map((c, i) => {
       let fn: ((x: number) => number) | null = null;
@@ -73,10 +76,10 @@ export function Graph({
     if (!Number.isFinite(yMin)) yMin = 0;
     if (!Number.isFinite(yMax)) yMax = 1;
     yMax += (yMax - yMin) * 0.05;
-    const sx = (x: number) => PAD.l + ((x - xMin) / (xMax - xMin)) * (W - PAD.l - PAD.r);
+    const sx = (x: number) => PAD.l + ((x - xMin) / (xMax - xMin)) * (W - PAD.l - padR);
     const sy = (y: number) => H - PAD.b - ((y - yMin) / (yMax - yMin)) * (H - PAD.t - PAD.b);
     return { series, yMin, yMax, sx, sy };
-  }, [curves, xMin, xMax]);
+  }, [curves, xMin, xMax, padR]);
 
   const { series, yMin, yMax, sx, sy } = plot;
   const drawn = series.filter((s) => s.ok);
@@ -97,7 +100,7 @@ export function Graph({
     const box = svg.current?.getBoundingClientRect();
     if (!box) return;
     const px = ((e.clientX - box.left) / box.width) * W;
-    const k = Math.round(((px - PAD.l) / (W - PAD.l - PAD.r)) * SAMPLES);
+    const k = Math.round(((px - PAD.l) / (W - PAD.l - padR)) * SAMPLES);
     setHover(k < 0 || k > SAMPLES ? null : k);
   }
 
@@ -128,7 +131,7 @@ export function Graph({
         >
           {yt.map((v) => (
             <g key={`y${v}`}>
-              <line x1={PAD.l} x2={W - PAD.r} y1={sy(v)} y2={sy(v)} stroke="var(--color-ink-2)" strokeOpacity="0.12" />
+              <line x1={PAD.l} x2={W - padR} y1={sy(v)} y2={sy(v)} stroke="var(--color-ink-2)" strokeOpacity="0.12" />
               <text x={PAD.l - 8} y={sy(v) + 5} textAnchor="end" className="fill-ink-2 font-hand text-[14px]">
                 {fmt(v)}
               </text>
@@ -140,7 +143,7 @@ export function Graph({
             </text>
           ))}
           <path
-            d={`M${PAD.l} ${PAD.t} V${H - PAD.b} H${W - PAD.r + 8}`}
+            d={`M${PAD.l} ${PAD.t} V${H - PAD.b} H${W - padR + 8}`}
             stroke="var(--color-ink)"
             strokeOpacity="0.55"
             strokeWidth="1.5"
@@ -150,7 +153,7 @@ export function Graph({
             style={{ ["--write" as string]: "600ms" }}
           />
           {xLabel && (
-            <text x={(PAD.l + W - PAD.r) / 2} y={H - 6} textAnchor="middle" className="fill-ink font-hand text-[16px]">
+            <text x={(PAD.l + W - padR) / 2} y={H - 6} textAnchor="middle" className="fill-ink font-hand text-[16px]">
               {xLabel}
             </text>
           )}

@@ -62,3 +62,25 @@ describe("structured output schema", () => {
     expect(json).not.toContain("oneOf");
   });
 });
+
+describe("graph check", () => {
+  it("keeps curves that evaluate and drops ones that don't", async () => {
+    const { checkGraph } = await import("@/lib/graph-check");
+    const s = checkGraph({
+      kind: "graph", title: "Step response", xLabel: "t", yLabel: "speed", xMin: 0, xMax: 10,
+      curves: [
+        { expr: "1 - exp(-x)", label: "first order" },
+        { expr: "1 - exp(-0.5*x)*cos(2*x)", label: "overshoot" },
+        { expr: "log(x - 20)", label: "broken" },
+        { expr: "x +* 2", label: "syntax" },
+      ],
+    });
+    expect(s.kind === "graph" && s.curves.map((c) => c.label)).toEqual(["first order", "overshoot"]);
+  });
+
+  it("turns a graph with nothing drawable into its title", async () => {
+    const { checkGraph } = await import("@/lib/graph-check");
+    const s = checkGraph({ kind: "graph", title: "Oops", xLabel: null, yLabel: null, xMin: 0, xMax: 1, curves: [{ expr: "y", label: "y" }] });
+    expect(s).toEqual({ kind: "heading", text: "Oops" });
+  });
+});

@@ -64,7 +64,7 @@ Preparing a lesson costs cents. Live voice runs only while a question is open, a
 - `components/call/Call.tsx` is the call: a small runner that plays whatever the lesson cursor points at, plus the layout states.
 - `scripts/record-sample.mts` re-records the sample lesson with Kokoro (`npm run record:sample`).
 
-Lessons are saved to `data/lessons/<id>/` on disk. There is no database and no login.
+Lessons are saved to `data/lessons/<id>/` on disk. There is no database and no login. The address bar shows `/?lesson=<id>` once a lesson is made; open that link to reuse it without preparing again.
 
 ## Checks
 
@@ -93,7 +93,7 @@ npm run build
 5. Raise your hand and ask "why is that n squared?" out loud. Point out the graph or example it adds to the board.
 6. Back to the lesson, answer the check, finish the quiz. End on the summary, before against after.
 
-Keep the sample lesson open in a second tab in case the venue wifi dies.
+Prepare the demo lesson before your slot and keep its `/?lesson=<id>` link ready, so nothing has to generate in front of the judges. Keep the sample lesson open in a second tab in case the venue wifi dies.
 
 ## Credits
 

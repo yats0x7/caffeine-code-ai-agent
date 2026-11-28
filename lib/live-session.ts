@@ -1,5 +1,6 @@
 "use client";
 
+import { checkGraph } from "./graph-check";
 import { BoardStepSchema, normalizeStep, type BoardStep } from "./schema";
 import { voice } from "./voice";
 
@@ -96,7 +97,7 @@ export async function startLiveSession(
           try {
             const parsed = BoardStepSchema.safeParse(JSON.parse(ev.arguments ?? "{}").item);
             if (parsed.success) {
-              h.onBoard(normalizeStep(parsed.data));
+              h.onBoard(checkGraph(normalizeStep(parsed.data)));
               shown = true;
             }
           } catch {

@@ -3,6 +3,7 @@ import { extractText, getDocumentProxy } from "unpdf";
 import { zodTextFormat } from "openai/helpers/zod";
 import { config } from "./config";
 import { openai } from "./openai";
+import { checkLessonGraphs } from "./graph-check";
 import { LessonDraftSchema, fromDraft, speechSegments, type Lesson } from "./schema";
 import { saveAudio, saveLesson, saveStatus } from "./store";
 
@@ -30,7 +31,8 @@ Write:
 - Each step: "say" is what you speak (1-2 short sentences, under 40 words, natural speech, no markdown, no symbols that sound odd read aloud) and "board" is the one item that appears while you say it.
 - Board kinds: heading, points (2-4 short items), formula (KaTeX LaTeX), graph, flow (3-6 short nodes, read left to right in pairs or a chain), table (max 5 columns, 4 rows), quote, example, check.
 - Use at least one quote per lesson: copy a sentence word for word from the notes, and set source to the page like "p. 3" when the notes show [Page N] markers.
-- Use graph only for something quantitative. curves[].expr must be a math.js expression in x (for example "x^2", "2*x+1", "log2(x)", "sin(x)"). Keep xMin and xMax sensible for the curve.
+- Graphs are the most memorable thing on the board, so include at least one graph in the lesson whenever the topic has any quantity that changes: a response over time, growth, decay, a distribution, a trade-off, a relationship between two variables. Draw the idea, not exact data: for example a control system's step response as "1 - exp(-x)", an overshooting one as "1 - exp(-0.5*x)*cos(2*x)", a normal distribution as "exp(-x^2/2)/sqrt(2*pi)", supply and demand as two straight lines. Compare 2-3 curves on one graph when that shows the point (low vs high gain, before vs after). Label each curve in a few words and set xLabel and yLabel. Skip graphs only when the topic has no quantities at all.
+- curves[].expr must be a math.js expression in x using + - * / ^, exp, log, log2, sqrt, sin, cos, abs, pi, e. Choose xMin and xMax so the interesting part fills the plot, and avoid ranges where the expression divides by zero or takes the log of a negative number.
 - End every concept with a check step: one question, 3-4 options, the correct answerIndex (0-based) and a one-sentence spoken explanation. On a check step, "say" only asks the question out loud (for example "Quick check: ...?") and never hints at or gives the answer. The explanation is spoken after the student picks, so it must not start with "That's right" or "The correct answer is"; just explain why.
 - Examples should be concrete and relatable to Indian college students. Do not invent facts that contradict the notes.
 - quiz: exactly 3 multiple-choice questions with 4 options each that test the concepts. These are asked before and after the lesson, so make them answerable only if the concept was understood.
@@ -84,7 +86,7 @@ export async function prepareLesson(id: string, notes: string) {
   try {
     await saveStatus(id, { state: "preparing", stage: "Reading your notes", done: 0, total: 1 });
     const draft = await draftLesson(notes);
-    const lesson: Lesson = fromDraft(id, draft, notes);
+    const lesson: Lesson = checkLessonGraphs(fromDraft(id, draft, notes));
     if (lesson.concepts.length === 0 || lesson.quiz.length === 0) {
       throw new Error("The lesson came back empty. Try notes with more text in them.");
     }

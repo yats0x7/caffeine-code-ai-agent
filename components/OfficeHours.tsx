@@ -28,7 +28,12 @@ export function OfficeHours() {
   useEffect(() => {
     fetch("/api/config")
       .then((r) => r.json())
-      .then((c: { live: boolean }) => setLive(c.live))
+      .then((c: { live: boolean }) => {
+        setLive(c.live);
+        // /?lesson=<id> reopens a lesson that was prepared earlier
+        const id = new URLSearchParams(window.location.search).get("lesson");
+        if (id && /^[a-f0-9]{12}$/.test(id)) setScreen({ name: "preparing", id });
+      })
       .catch(() => setLive(false));
   }, []);
 
@@ -55,7 +60,15 @@ export function OfficeHours() {
 
   switch (screen.name) {
     case "upload":
-      return <UploadScreen live={live} onCreated={(id) => setScreen({ name: "preparing", id })} />;
+      return (
+        <UploadScreen
+          live={live}
+          onCreated={(id) => {
+            window.history.replaceState(null, "", `/?lesson=${id}`);
+            setScreen({ name: "preparing", id });
+          }}
+        />
+      );
     case "preparing":
       return (
         <PreparingScreen id={screen.id} onReady={onReady} onBack={() => setScreen({ name: "upload" })} />
@@ -102,7 +115,10 @@ export function OfficeHours() {
           pre={screen.pre}
           post={screen.post}
           onReplay={() => setScreen({ name: "lobby", lesson: screen.lesson, pre: screen.pre })}
-          onNew={() => setScreen({ name: "upload" })}
+          onNew={() => {
+            window.history.replaceState(null, "", "/");
+            setScreen({ name: "upload" });
+          }}
         />
       );
   }
