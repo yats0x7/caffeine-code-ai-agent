@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Office Hours: your own notes, taught one on one</title>
+<meta name="description" content="Your own notes become a short one-on-one lesson, taught to you on a video call. Raise your hand any time.">
+<meta name="theme-color" content="#2a2826">
+<link rel="icon" href="media/mug.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/kalam-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+
+<header class="nav">
+  <a class="wordmark" href="#top" aria-label="Office Hours, back to the top">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><use href="#mug"/></svg>
+    <span>Office Hours</span>
+  </a>
+  <nav class="nav__links" aria-label="Sections">
+    <a class="link" href="#how">How it works</a>
+    <a class="link" href="#board">The board</a>
+    <a class="link" href="#models">Models</a>
+    <a class="link" data-repo href="https://github.com/yats0x7/caffeine-code-ai-agent">GitHub</a>
+  </nav>
+  <a class="button button--crema" href="go.html">Try the sample lesson</a>
+</header>
+
+<main id="top">
+
+  <!-- The door -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero__stage">
+      <div class="hero__doorway">
+        <figure class="room">
+          <video id="room" autoplay muted loop playsinline preload="metadata" poster="media/call-intro-poster.jpg" width="900" height="900" aria-label="The call behind the door: Prof. Mug full screen in his study, coffee in hand, introducing the searching lesson with captions on"><source src="media/call-intro.webm" type="video/webm"><source src="media/call-intro.mp4" type="video/mp4"></video>
+        </figure>
+        <div class="door" id="door">
+          <span class="door__panel door__panel--top" aria-hidden="true"></span>
+          <span class="door__panel door__panel--bottom" aria-hidden="true"></span>
+          <span class="door__knob" aria-hidden="true"></span>
+
+          <div class="notice">
+            <h1 class="notice__title lines" id="hero-title" aria-label="Office hours, Prof. Mug is in.">
+              <span class="line"><span data-line style="--i:0">Office hours,</span></span>
+              <span class="line"><span data-line style="--i:1"><span class="slot" role="img" aria-label="Prof. Mug"><video id="prof" autoplay muted loop playsinline preload="auto" poster="media/prof-mug-talking.jpg" aria-hidden="true"><source src="media/prof-mug-talking.webm" type="video/webm"><source src="media/prof-mug-talking.mp4" type="video/mp4"></video></span> is in.</span></span>
+            </h1>
+            <p class="notice__line" id="notice-line" aria-live="polite">Bring your notes. Knock any time: raise your hand.</p>
+            <p class="notice__caption" id="hero-caption" hidden><b>Prof. Mug:</b> I read your notes on searching. We'll cover how linear search works, how binary search repeatedly halves a sorted list, and how to compare them and choose the right method.</p>
+
+            <div class="chips" aria-label="Call controls">
+              <button class="chip chip--hand" data-ui type="button" id="chip-hand" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11M11 10.5V4a1.5 1.5 0 0 1 3 0v6.5M14 10.5V5.5a1.5 1.5 0 0 1 3 0V13M17 9.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7h-1a7 7 0 0 1-5.6-2.8L3.6 14.6a1.6 1.6 0 0 1 2.5-2l1.9 2.1"/></svg>
+                <span class="chip__label">Raise hand</span>
+                <span class="chip__read tabular" id="hand-read">Teaching</span>
+              </button>
+              <button class="chip chip--cc" data-ui type="button" id="chip-cc" role="switch" aria-checked="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.5 10.2a2.2 2.2 0 1 0 0 3.6M17 10.2a2.2 2.2 0 1 0 0 3.6"/></svg>
+                <span class="chip__label">Captions</span>
+                <span class="chip__switch" aria-hidden="true"><span></span></span>
+              </button>
+              <button class="chip chip--door" data-ui type="button" id="chip-door" role="switch" aria-checked="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4.5A1.5 1.5 0 0 1 6.5 3h8A1.5 1.5 0 0 1 16 4.5V21M3 21h18M12.5 12.5h.01"/></svg>
+                <span class="chip__label">Door</span>
+                <span class="chip__read" id="door-read">Closed</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero__side">
+        <p class="lead" data-load style="--d:420ms">Your own notes become a short one-on-one lesson, taught to you on a video call.</p>
+        <div class="hero__actions" data-load style="--d:500ms">
+          <a class="button button--crema button--big" href="go.html">Try the sample lesson</a>
+          <a class="link link--quiet" data-repo href="https://github.com/yats0x7/caffeine-code-ai-agent">Read the code on GitHub</a>
+        </div>
+        <figure class="hero__peek" data-load style="--d:600ms">
+          <img src="media/lobby.jpg" width="1100" height="440" alt="The call lobby: your camera tile, and a note that Prof. Mug is in the call and has the board ready, with a Join now button">
+          <figcaption>Behind the door: the lobby, with the board already prepared.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- One frame, three distances -->
+  <section class="zoom" id="test" aria-labelledby="zoom-title">
+    <div class="zoom__stage">
+      <h2 class="zoom__title" id="zoom-title">
+        <span class="zoom__a">Your notes in,</span>
+        <span class="zoom__b">3 parts out.</span>
+      </h2>
+      <figure class="zoom__frame">
+        <img src="media/call-graph.jpg" width="1920" height="1080" loading="lazy" alt="The call during part three of the searching lesson: the board shows a hand-drawn graph of worst-case checks against number of items, linear search climbing straight up and binary search staying nearly flat, with Prof. Mug's tile on the right">
+      </figure>
+      <p class="zoom__note">A week of DSA notes on searching became three parts: linear search, binary search, and how to choose. In part three he drew both. Linear search climbs with every item, binary search barely moves: about 10 checks to find one name in 1,000.</p>
+    </div>
+    <div class="zoom__marks" aria-hidden="true"><span data-stage="0"></span><span data-stage="1"></span><span data-stage="2"></span></div>
+  </section>
+
+  <!-- How a session runs -->
+  <section class="session" id="how" aria-labelledby="how-title">
+    <h2 class="session__title" id="how-title" data-reveal>Ready before you join</h2>
+    <ol class="session__bar" data-ui data-reveal style="--i:1">
+      <li class="seg seg--prep" style="--g:14"><span class="seg__time">Under a minute</span><span class="seg__what">First, your PDF or pasted notes become a lesson, and every line he says is recorded.</span></li>
+      <li class="seg seg--cold" style="--g:14"><span class="seg__time">Three questions</span><span class="seg__what">Then a cold quiz on your material. Guessing is fine.</span></li>
+      <li class="seg seg--call" style="--g:58"><span class="seg__time">About four minutes</span><span class="seg__what">Next, the call. He presents on the board and stops whenever you raise your hand. This searching lesson is under three minutes of teaching plus its checks.</span></li>
+      <li class="seg seg--after" style="--g:14"><span class="seg__time">Same three</span><span class="seg__what">Last, the same questions, next to your first answers.</span></li>
+    </ol>
+  </section>
+
+  <!-- The board -->
+  <section class="board" id="board" aria-labelledby="board-title">
+    <div class="board__words" data-reveal>
+      <h2 class="board__title" id="board-title">On the board,</h2>
+      <p class="board__runon">he writes <span data-kind>headings</span>, <span data-kind="points">points</span>, <span data-kind="formula">formulas</span>, <span data-kind="graph">graphs</span>, <span data-kind="flow">flows</span>, <span data-kind="table">tables</span>, <span data-kind="quote">quotes from your notes</span>, <span data-kind="example">worked examples</span> and <span data-kind="check">check questions</span>.</p>
+    </div>
+    <figure class="board__panel" data-reveal style="--i:1">
+      <div class="board__paper">
+        <img data-show="points" src="media/board-points.jpg" width="290" height="162" loading="lazy" alt="Points on the board: mid is low plus high, halved; if smaller, high becomes mid minus one; if larger, low becomes mid plus one; no range left means not found">
+        <img data-show="formula" src="media/board-formula.jpg" width="514" height="112" loading="lazy" alt="A formula on the board: T of n equals O of n, labelled linear search worst-case time">
+        <img data-show="graph" src="media/board-graph.jpg" width="780" height="520" loading="lazy" alt="A graph on the board: worst-case checks against number of items, linear search rising to 64 while binary search stays near 6">
+        <img data-show="flow" src="media/board-flow.jpg" width="766" height="104" loading="lazy" alt="A flow on the board: sorted list, check middle, compare with target, discard one half, repeat">
+        <img data-show="table" src="media/board-table.jpg" width="782" height="160" loading="lazy" alt="A table on the board: for 16, 1,000 and 1,000,000 items, linear checks equal the list size while binary checks are 4, about 10 and about 20">
+        <img data-show="quote" src="media/board-quote.jpg" width="668" height="86" loading="lazy" alt="A quote on the board from the uploaded notes: binary search only works on a sorted list">
+        <img data-show="example" src="media/board-example.jpg" width="370" height="72" loading="lazy" alt="A worked example on the board: find roll number 4721 in a class list">
+        <img data-show="check" src="media/board-check.jpg" width="670" height="262" loading="lazy" alt="A check question on the board, answered: which list can linear search handle, with either a sorted or unsorted list marked right">
+      </div>
+      <figcaption id="board-cap">All from the searching lesson. Tap a word to see it.</figcaption>
+    </figure>
+  </section>
+
+  <!-- Statements on colour fields -->
+  <section class="fields" aria-labelledby="hand-title">
+    <article class="field field--wall">
+      <h2 class="field__phrase" id="hand-title" data-reveal style="--i:1">Raise<br>your hand</h2>
+      <p class="field__text" data-reveal>The lesson stops mid-sentence and you talk to him, live, by voice. He can put a graph or a formula on the board while he answers, then says "back to the lesson" and picks up where he stopped.</p>
+      <figure class="field__pic" data-reveal style="--i:2">
+        <img src="media/call-hand-raised.jpg" width="1920" height="1080" loading="lazy" alt="Mid-lesson with a hand raised: the search graph stays on the board, the student asks why binary search needs so few steps, the side panel says Prof. Mug is listening, and the control bar shows Back to lesson">
+        <figcaption>Hand up in part three: "Why does binary search need so few steps?"</figcaption>
+      </figure>
+    </article>
+    <article class="field field--paper">
+      <h2 class="field__phrase" data-reveal style="--i:1">Cited from<br>your notes</h2>
+      <p class="field__text" data-reveal>The lesson is written from what you uploaded. When the board quotes your notes it says so, and for a PDF it gives the page, so you can check it against your own copy.</p>
+      <figure class="field__pic" data-reveal style="--i:2">
+        <img src="media/board-cited.jpg" width="704" height="280" loading="lazy" alt="The board quoting the uploaded notes, binary search only works on a sorted list, marked From your notes, above the steps of binary search">
+        <figcaption>A line from the notes, quoted on the board.</figcaption>
+      </figure>
+    </article>
+    <article class="field field--ink">
+      <h2 class="field__phrase" data-reveal style="--i:1">No waiting<br>mid-lesson</h2>
+      <p class="field__text" data-reveal>Every line he says is written and recorded before you join, so the board and the voice never sit waiting on a model. The only live part is your question.</p>
+      <figure class="field__pic" data-reveal style="--i:2">
+        <img src="media/upload.jpg" width="510" height="470" loading="lazy" alt="The upload panel: drop a PDF or paste text, then Prepare my lesson, or try the sample lesson">
+        <figcaption>Where it starts: drop a PDF, then Prepare my lesson.</figcaption>
+      </figure>
+    </article>
+  </section>
+
+  <!-- Before and after -->
+  <section class="quiz" id="quiz" aria-labelledby="quiz-title">
+    <div class="quiz__words">
+      <h2 class="quiz__title" id="quiz-title" data-reveal>Did it land?</h2>
+      <p data-reveal style="--i:1">Three questions before the call and the same three after, on your own material. The summary puts both answers side by side, so you see what changed instead of being told.</p>
+      <figure class="quiz__shot" data-reveal style="--i:2">
+        <img src="media/prequiz.jpg" width="700" height="600" loading="lazy" alt="The cold quiz before the call: question 1 of 3 asks the worst-case time complexity of linear search, with four answers and an I don't know yet option">
+        <figcaption>The cold quiz, before the searching call.</figcaption>
+      </figure>
+    </div>
+    <div class="quiz__card" data-reveal style="--i:1">
+      <p class="quiz__card-title">Linear search and binary search</p>
+      <p class="quiz__card-sub">Illustration of the summary, from a scripted demo run</p>
+      <table>
+        <thead><tr><th scope="col">Question</th><th scope="col">Before</th><th scope="col">After</th></tr></thead>
+        <tbody>
+          <tr><td>What is the worst-case time complexity of linear search?</td><td>Wrong</td><td>Right: O(n)</td></tr>
+          <tr><td>Why must a list be sorted for binary search?</td><td>Wrong</td><td>Right: order tells us which half can be discarded</td></tr>
+          <tr><td>What happens to binary search work when the list size doubles?</td><td>Wrong</td><td>Right: it usually adds about one step</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Models -->
+  <section class="models" id="models" aria-labelledby="models-title">
+    <h2 class="models__title" id="models-title" data-reveal>A model for<br>each job</h2>
+    <figure class="models__photo" data-reveal style="--i:1">
+      <img src="media/prof-portrait.jpg" width="632" height="790" loading="lazy" alt="Prof. Mug close up: grey beard, glasses, tweed jacket and tie, a mug of coffee steaming in his hand">
+    </figure>
+    <table class="models__table" data-reveal style="--i:2">
+      <caption class="vh">Which model does which job</caption>
+      <tbody>
+        <tr><th scope="row">Writing the lesson</th><td>once per upload</td><td>gpt-5.6-sol</td></tr>
+        <tr><th scope="row">Typed answers</th><td>during the call</td><td>gpt-5.6-terra</td></tr>
+        <tr><th scope="row">Live voice</th><td>while your hand is up</td><td>gpt-realtime-2.1</td></tr>
+        <tr><th scope="row">Recorded voice</th><td>every line he says</td><td>gpt-4o-mini-tts</td></tr>
+        <tr class="gap"><th scope="row">Captions</th><td>what you say</td><td>gpt-transcribe</td></tr>
+        <tr><th scope="row">Sample lesson</th><td>no key needed</td><td>Kokoro, open source</td></tr>
+        <tr><th scope="row">Your API key</th><td>stays on the server</td><td>short-lived secrets only</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Closing question -->
+  <section class="ask" aria-labelledby="ask-title">
+    <h2 class="ask__title" id="ask-title"><span>Stuck on</span><span>your notes?</span></h2>
+    <div class="ask__row">
+      <a class="button button--crema button--big" href="go.html">Try the sample lesson</a>
+      <span class="ask__or">or</span>
+      <a class="button button--paper button--big" data-repo href="https://github.com/yats0x7/caffeine-code-ai-agent">Read the code</a>
+      <p class="ask__after">The sample lesson is on Big-O and runs with no key. Add an OpenAI key and it teaches from your own notes, the way it taught the searching lesson above.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot" aria-labelledby="foot-title">
+  <div class="foot__top">
+    <div class="foot__invite">
+      <h2 id="foot-title">Pull up<br>a chair.</h2>
+      <a class="button button--crema button--big" href="go.html">Try the sample lesson</a>
+    </div>
+    <ul class="foot__links">
+      <li><a class="link" data-repo href="https://github.com/yats0x7/caffeine-code-ai-agent">Code on GitHub</a></li>
+      <li><a class="link" data-repo-readme href="https://github.com/yats0x7/caffeine-code-ai-agent#run-it">Run it yourself</a></li>
+      <li><a class="link" href="#how">How it works</a></li>
+      <li><a class="link" href="#top">Back to the door</a></li>
+    </ul>
+  </div>
+  <p class="foot__name" aria-hidden="true"><img src="media/mug.svg" width="32" height="32" alt="">Office Hours</p>
+  <div class="foot__credits">
+    <p>Built for Caffeine Code, GDG Rishihood University, EdTech track.</p>
+    <p>Pictures: screen captures of Office Hours teaching the searching lesson. Sample lesson voice: Kokoro.</p>
+  </div>
+</footer>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mug" viewBox="0 0 32 32">
+    <path d="M7 10 h15 l-1 14 q0 3 -3 3 h-7 q-3 0 -3 -3 z" fill="#f4ece2"/>
+    <path d="M22 13 c5 0 5 8 0 8" stroke="#f4ece2" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <ellipse cx="14.5" cy="10" rx="7.5" ry="1.8" fill="#4a2a19"/>
+    <path d="M11 7 c-1 -2 1 -3 0 -5 M15 7 c-1 -2 1 -3 0 -5" stroke="#e6a85e" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+    <circle cx="12" cy="17" r="1.2" fill="#2b1d16"/>
+    <circle cx="17" cy="17" r="1.2" fill="#2b1d16"/>
+    <path d="M12 21 q2.5 2 5 0" stroke="#2b1d16" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<script src="main.js" defer></script>
+</body>
+</html>
