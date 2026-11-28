@@ -36,8 +36,10 @@ export function Summary({
   const n = lesson.quiz.length;
   const missed = lesson.quiz.filter((q, i) => post[i] !== q.answerIndex);
 
-  const headline =
-    after > before
+  const leftEarly = post.every((p) => p === null);
+  const headline = leftEarly
+    ? `You left before the final check. You had ${before} of ${n} before the call.`
+    : after > before
       ? `You went from ${before} of ${n} to ${after} of ${n}.`
       : after === n
         ? `${after} of ${n}, before and after. You already had this.`

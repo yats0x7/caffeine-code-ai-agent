@@ -246,9 +246,9 @@ export function Board({
       </header>
       <div
         ref={scroller}
-        className={`grid min-h-0 flex-1 gap-6 overflow-y-auto px-6 pb-32 pt-5 ${figure ? "lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]" : ""}`}
+        className={`grid min-h-0 flex-1 gap-6 overflow-y-auto px-6 pb-32 pt-5 ${figure && text.length ? "lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]" : ""}`}
       >
-        <div className="space-y-5">
+        <div className={text.length ? "space-y-5" : "hidden"}>
           {text.map((e) => (
             <div key={e.key} className={e.key === activeKey ? "" : "opacity-90"}>
               {e.fromAnswer && <p className="mb-1 text-sm font-medium text-marker">From your question</p>}
@@ -261,7 +261,7 @@ export function Board({
           ))}
         </div>
         {figure && (
-          <div key={figure.key} className="min-w-0 self-start lg:sticky lg:top-0">
+          <div key={figure.key} className={`min-w-0 self-start lg:sticky lg:top-0 ${text.length ? "" : "mx-auto w-full max-w-3xl"}`}>
             {figure.fromAnswer && <p className="mb-1 text-sm font-medium text-marker">From your question</p>}
             <BoardItem step={figure.step} />
           </div>

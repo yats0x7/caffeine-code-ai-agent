@@ -19,7 +19,7 @@ export function Professor({ pose = "welcome", className = "" }: { pose?: Pose; c
     <svg
       ref={ref}
       viewBox="0 0 400 400"
-      preserveAspectRatio="xMidYMax meet"
+      preserveAspectRatio="xMidYMid meet"
       className={className}
       role="img"
       aria-label="Prof. Mug, your teacher"

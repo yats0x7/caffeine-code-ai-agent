@@ -480,10 +480,10 @@ export function Call({
         {cc && caption && !quiz && (
           <div
             className={`pointer-events-none absolute bottom-4 z-20 flex justify-center px-4 ${ease} ${
-              presenting ? "inset-x-0 bottom-36 lg:bottom-4 lg:right-[23rem]" : "inset-x-0"
+              presenting ? "inset-x-0 bottom-3 pr-32 lg:bottom-4 lg:right-[23rem] lg:pr-4" : "inset-x-0"
             } ${asking ? "max-lg:hidden" : ""}`}
           >
-            <p className="max-w-3xl rounded-xl bg-roast-2 px-4 py-2.5 text-[1.05rem] leading-snug" aria-live="polite">
+            <p className="line-clamp-4 max-w-3xl rounded-xl bg-roast-2 px-4 py-2.5 text-sm leading-snug sm:text-[1.05rem] lg:line-clamp-none" aria-live="polite">
               <span className="font-semibold text-milk">{caption.who}: </span>
               {caption.text}
             </p>
