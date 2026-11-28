@@ -116,7 +116,7 @@ img, video { display: block; max-width: 100%; height: auto; }
   color: var(--milk); text-decoration: none;
   font: 600 18px/1 var(--ui);
 }
-.wordmark svg { width: 30px; height: 30px; }
+.wordmark svg { width: 30px; height: 30px; color: #f6f1ea; }
 .nav__links { display: flex; gap: 28px; margin-left: auto; font-size: 18px; }
 .nav__links a { color: var(--milk); }
 
@@ -396,7 +396,7 @@ html:not(.js) .board__paper img[data-show="graph"] { opacity: 1; transform: none
   margin-top: var(--section);
   font: 700 var(--t-xl)/1 var(--hand); letter-spacing: -0.01em; white-space: nowrap;
 }
-.foot__name img { width: 0.78em; height: 0.78em; flex: none; margin-right: 0.08em; }
+.foot__name svg { width: 0.72em; height: 0.72em; flex: none; margin-right: 0.1em; color: var(--ink); }
 .foot__credits {
   display: flex; justify-content: space-between; gap: 24px;
   margin-top: 28px; padding-top: 0;
