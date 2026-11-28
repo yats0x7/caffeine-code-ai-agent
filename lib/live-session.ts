@@ -1,0 +1,155 @@
+"use client";
+
+import { BoardStepSchema, normalizeStep, type BoardStep } from "./schema";
+import { voice } from "./voice";
+
+export type LiveHandlers = {
+  onBoard: (item: BoardStep) => void;
+  onTeacherText: (text: string) => void;
+  onStudentText: (text: string) => void;
+  onSpeaking: (speaking: boolean) => void;
+  onError: (message: string) => void;
+};
+
+export type LiveSession = {
+  stop: () => void;
+  setMuted: (muted: boolean) => void;
+  sendText: (text: string) => void;
+};
+
+type ServerEvent = {
+  type: string;
+  delta?: string;
+  transcript?: string;
+  name?: string;
+  call_id?: string;
+  arguments?: string;
+  error?: { message?: string };
+};
+
+// Opens a WebRTC voice session with OpenAI using a short-lived secret from our server.
+export async function startLiveSession(
+  lessonId: string,
+  stepId: string | null,
+  h: LiveHandlers,
+): Promise<LiveSession> {
+  const res = await fetch("/api/realtime", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ lessonId, stepId }),
+  });
+  const body = (await res.json()) as { secret?: string; error?: string };
+  if (!res.ok || !body.secret) throw new Error(body.error ?? "Couldn't start the voice session");
+
+  const mic = await navigator.mediaDevices.getUserMedia({
+    audio: { echoCancellation: true, noiseSuppression: true },
+  });
+  const pc = new RTCPeerConnection();
+  const out = new Audio();
+  out.autoplay = true;
+
+  pc.ontrack = (e) => {
+    out.srcObject = e.streams[0];
+    voice().attachStream(e.streams[0]);
+  };
+  pc.addTrack(mic.getAudioTracks()[0], mic);
+
+  const dc = pc.createDataChannel("oai-events");
+  let teacherText = "";
+
+  dc.onmessage = (msg) => {
+    let ev: ServerEvent;
+    try {
+      ev = JSON.parse(msg.data);
+    } catch {
+      return;
+    }
+    switch (ev.type) {
+      case "response.created":
+        teacherText = "";
+        break;
+      case "response.output_audio_transcript.delta":
+        teacherText += ev.delta ?? "";
+        h.onTeacherText(teacherText);
+        break;
+      case "conversation.item.input_audio_transcription.completed":
+        if (ev.transcript?.trim()) h.onStudentText(ev.transcript.trim());
+        break;
+      case "output_audio_buffer.started":
+        h.onSpeaking(true);
+        break;
+      case "output_audio_buffer.stopped":
+      case "output_audio_buffer.cleared":
+        h.onSpeaking(false);
+        break;
+      case "response.function_call_arguments.done": {
+        if (ev.name === "show_on_board" && ev.call_id) {
+          let shown = false;
+          try {
+            const parsed = BoardStepSchema.safeParse(JSON.parse(ev.arguments ?? "{}").item);
+            if (parsed.success) {
+              h.onBoard(normalizeStep(parsed.data));
+              shown = true;
+            }
+          } catch {
+            // bad JSON from the model: tell it, keep talking
+          }
+          send({
+            type: "conversation.item.create",
+            item: {
+              type: "function_call_output",
+              call_id: ev.call_id,
+              output: JSON.stringify({ shown }),
+            },
+          });
+          send({ type: "response.create" });
+        }
+        break;
+      }
+      case "error":
+        h.onError(ev.error?.message ?? "The voice session hit an error");
+        break;
+    }
+  };
+
+  function send(event: object) {
+    if (dc.readyState === "open") dc.send(JSON.stringify(event));
+  }
+
+  const offer = await pc.createOffer();
+  await pc.setLocalDescription(offer);
+  const sdp = await fetch("https://api.openai.com/v1/realtime/calls", {
+    method: "POST",
+    body: offer.sdp,
+    headers: { Authorization: `Bearer ${body.secret}`, "Content-Type": "application/sdp" },
+  });
+  if (!sdp.ok) {
+    mic.getTracks().forEach((t) => t.stop());
+    pc.close();
+    throw new Error("OpenAI didn't accept the voice connection");
+  }
+  await pc.setRemoteDescription({ type: "answer", sdp: await sdp.text() });
+
+  return {
+    stop() {
+      try {
+        dc.close();
+      } catch {}
+      pc.close();
+      mic.getTracks().forEach((t) => t.stop());
+      out.srcObject = null;
+      voice().attachStream(null);
+      h.onSpeaking(false);
+    },
+    setMuted(muted) {
+      mic.getAudioTracks().forEach((t) => (t.enabled = !muted));
+    },
+    sendText(text) {
+      send({
+        type: "conversation.item.create",
+        item: { type: "message", role: "user", content: [{ type: "input_text", text }] },
+      });
+      send({ type: "response.create" });
+    },
+  };
+}

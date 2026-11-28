@@ -1,0 +1,174 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* true-black-flat, warm near-black ground for a home; one data hue: crema */
+  --color-roast: #0e0d0c;
+  --color-roast-2: #181716;
+  --color-roast-3: #2a2826;
+  --color-roast-4: #444240;
+  --color-milk: #ffffff;
+  --color-milk-2: #b4b4b4;
+  --color-milk-3: #949494;
+  --color-crema: #e8a95b;
+  --color-crema-2: #f0c088;
+  --color-crema-ink: #0e0d0c;
+  --color-positive: #9ad5a6;
+  --color-positive-bg: #18261c;
+  --color-negative: #e5566f;
+  --color-negative-bg: #2c1a20;
+  --color-paper: #f8f2e7;
+  --color-paper-2: #ede3d2;
+  --color-ink: #1d3557;
+  --color-ink-2: #4a5d78;
+  --color-marker: #c0412b;
+  --color-leaf: #2c7a4b;
+  --color-gold: #a86a12;
+  --color-danger: #e5484d;
+  --font-sans: var(--font-ui);
+  --font-hand: var(--font-hand-face);
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background: var(--color-roast);
+  color: var(--color-milk);
+}
+
+body {
+  font-family: var(--font-ui), system-ui, sans-serif;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-crema);
+  color: var(--color-crema-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-milk);
+  outline-offset: 3px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-roast-4) transparent;
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Board ink: things are written on left to right, like a pen. */
+@keyframes write-on {
+  from {
+    clip-path: inset(-20% 100% -20% 0);
+  }
+  to {
+    clip-path: inset(-20% 0 -20% 0);
+  }
+}
+.ink {
+  animation: write-on var(--write, 900ms) cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+@keyframes draw-line {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: draw-line var(--write, 1400ms) cubic-bezier(0.33, 1, 0.68, 1) forwards;
+  animation-delay: var(--delay, 0ms);
+}
+
+@keyframes steam {
+  0% {
+    transform: translateY(6px) scaleX(1);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateY(-38px) scaleX(1.3);
+    opacity: 0;
+  }
+}
+.steam {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: steam var(--steam, 3.2s) ease-out infinite;
+}
+
+@keyframes blink {
+  0%,
+  93%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.08);
+  }
+}
+.blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 5.5s infinite;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-1.5px) scale(1.008);
+  }
+}
+.breathe {
+  transform-origin: 50% 100%;
+  animation: breathe 4.8s ease-in-out infinite;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rise-in {
+  animation: rise-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ink,
+  .draw,
+  .rise-in {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+  }
+  .steam,
+  .breathe,
+  .blink {
+    animation: none !important;
+  }
+}

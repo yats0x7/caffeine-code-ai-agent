@@ -1,0 +1,118 @@
+import "server-only";
+import { extractText, getDocumentProxy } from "unpdf";
+import { zodTextFormat } from "openai/helpers/zod";
+import { config } from "./config";
+import { openai } from "./openai";
+import { LessonDraftSchema, fromDraft, speechSegments, type Lesson } from "./schema";
+import { saveAudio, saveLesson, saveStatus } from "./store";
+
+const MAX_NOTES_CHARS = 60_000;
+
+export async function notesFromUpload(file: File): Promise<string> {
+  const buf = new Uint8Array(await file.arrayBuffer());
+  const isPdf =
+    file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+  if (!isPdf) return new TextDecoder().decode(buf).slice(0, MAX_NOTES_CHARS);
+
+  const pdf = await getDocumentProxy(buf);
+  const { text } = await extractText(pdf, { mergePages: false });
+  return text
+    .map((page, i) => `[Page ${i + 1}]\n${page.trim()}`)
+    .join("\n\n")
+    .slice(0, MAX_NOTES_CHARS);
+}
+
+const LESSON_INSTRUCTIONS = `You are a warm, sharp college teacher preparing a short one-on-one lesson from a student's own notes. The lesson will be spoken aloud while a board shows one item per step.
+
+Write:
+- intro: 2-3 spoken sentences. Say you read their notes and name the 3 things you'll cover.
+- 3 concepts (4 at most), in teaching order. Each has 3-5 steps.
+- Each step: "say" is what you speak (1-2 short sentences, under 40 words, natural speech, no markdown, no symbols that sound odd read aloud) and "board" is the one item that appears while you say it.
+- Board kinds: heading, points (2-4 short items), formula (KaTeX LaTeX), graph, flow (3-6 short nodes, read left to right in pairs or a chain), table (max 5 columns, 4 rows), quote, example, check.
+- Use at least one quote per lesson: copy a sentence word for word from the notes, and set source to the page like "p. 3" when the notes show [Page N] markers.
+- Use graph only for something quantitative. curves[].expr must be a math.js expression in x (for example "x^2", "2*x+1", "log2(x)", "sin(x)"). Keep xMin and xMax sensible for the curve.
+- End every concept with a check step: one question, 3-4 options, the correct answerIndex (0-based) and a one-sentence spoken explanation.
+- Examples should be concrete and relatable to Indian college students. Do not invent facts that contradict the notes.
+- quiz: exactly 3 multiple-choice questions with 4 options each that test the concepts. These are asked before and after the lesson, so make them answerable only if the concept was understood.
+- outro: 1-2 encouraging spoken sentences.
+- Match the language of the notes.`;
+
+export async function draftLesson(notes: string) {
+  const res = await openai().responses.parse({
+    model: config.textModel,
+    instructions: LESSON_INSTRUCTIONS,
+    input: `Student's notes:\n\n${notes}`,
+    text: { format: zodTextFormat(LessonDraftSchema, "lesson") },
+  });
+  if (!res.output_parsed) throw new Error("The model returned no lesson");
+  return res.output_parsed;
+}
+
+async function speak(text: string) {
+  const res = await openai().audio.speech.create({
+    model: config.ttsModel,
+    voice: config.ttsVoice,
+    input: text,
+    instructions:
+      "Speak like a friendly, upbeat college teacher in a one-on-one session. Clear, warm, unhurried.",
+    response_format: "mp3",
+  });
+  return Buffer.from(await res.arrayBuffer());
+}
+
+async function pool<T>(items: T[], size: number, fn: (item: T) => Promise<void>) {
+  let next = 0;
+  const workers = Array.from({ length: Math.min(size, items.length) }, async () => {
+    while (next < items.length) {
+      const item = items[next++];
+      await fn(item);
+    }
+  });
+  await Promise.all(workers);
+}
+
+export async function prepareLesson(id: string, notes: string) {
+  try {
+    await saveStatus(id, { state: "preparing", stage: "Reading your notes", done: 0, total: 1 });
+    const draft = await draftLesson(notes);
+    const lesson: Lesson = fromDraft(id, draft, notes);
+    if (lesson.concepts.length === 0 || lesson.quiz.length === 0) {
+      throw new Error("The lesson came back empty. Try notes with more text in them.");
+    }
+    await saveLesson(lesson);
+
+    const segments = speechSegments(lesson);
+    let done = 0;
+    await saveStatus(id, {
+      state: "preparing",
+      stage: "Recording the explanations",
+      done,
+      total: segments.length,
+    });
+    await pool(segments, 4, async (seg) => {
+      await saveAudio(id, seg.id, await speak(seg.text));
+      lesson.audio[seg.id] = `/api/lessons/${id}/audio/${seg.id}`;
+      done++;
+      await saveStatus(id, {
+        state: "preparing",
+        stage: "Recording the explanations",
+        done,
+        total: segments.length,
+      });
+    });
+
+    await saveLesson(lesson);
+    await saveStatus(id, { state: "ready" });
+  } catch (err) {
+    console.error("lesson prep failed", id, err);
+    await saveStatus(id, { state: "failed", error: friendlyError(err) });
+  }
+}
+
+export function friendlyError(err: unknown) {
+  const status = (err as { status?: number })?.status;
+  if (status === 401) return "The OpenAI key was rejected. Check OPENAI_API_KEY.";
+  if (status === 429) return "OpenAI rate limit or quota hit. Wait a minute or check billing.";
+  if (status === 404) return "A model in .env.local isn't available on this account.";
+  return err instanceof Error ? err.message : "Something went wrong preparing the lesson.";
+}
