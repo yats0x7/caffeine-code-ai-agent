@@ -1,7 +1,7 @@
 "use client";
 
 import type { ClientLesson } from "@/lib/schema";
-import { MugMark } from "../Professor";
+import { LogoMark } from "../LogoMark";
 import { Check, Cross, Rewind, Upload } from "../Icons";
 
 function Mark({ ok, skipped }: { ok: boolean; skipped: boolean }) {
@@ -48,7 +48,7 @@ export function Summary({
   return (
     <main className="mx-auto min-h-dvh max-w-3xl px-6 py-6">
       <header className="flex items-center gap-2.5">
-        <MugMark className="size-8" />
+        <LogoMark className="size-8" />
         <span className="font-semibold">Office Hours</span>
       </header>
       <section className="py-12">

@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // render scratch (frames, browser profiles) for the launch video
+    "brag-output/**",
   ]),
 ]);
 

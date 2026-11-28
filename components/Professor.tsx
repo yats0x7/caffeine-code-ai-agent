@@ -117,17 +117,3 @@ export function Professor({ pose = "welcome", className = "" }: { pose?: Pose; c
     </svg>
   );
 }
-
-export function MugMark({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-      <path d="M7 10 h15 l-1 14 q0 3 -3 3 h-7 q-3 0 -3 -3 z" fill="#f4ece2" />
-      <path d="M22 13 c5 0 5 8 0 8" stroke="#f4ece2" strokeWidth="2.6" fill="none" strokeLinecap="round" />
-      <ellipse cx="14.5" cy="10" rx="7.5" ry="1.8" fill="#4a2a19" />
-      <path d="M11 7 c-1 -2 1 -3 0 -5 M15 7 c-1 -2 1 -3 0 -5" stroke="#e6a85e" strokeWidth="1.6" fill="none" strokeLinecap="round" />
-      <circle cx="12" cy="17" r="1.2" fill="#2b1d16" />
-      <circle cx="17" cy="17" r="1.2" fill="#2b1d16" />
-      <path d="M12 21 q2.5 2 5 0" stroke="#2b1d16" strokeWidth="1.3" fill="none" strokeLinecap="round" />
-    </svg>
-  );
-}

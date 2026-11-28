@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { ClientLesson } from "@/lib/schema";
-import { MugMark } from "../Professor";
+import { LogoMark } from "../LogoMark";
 import { Camera, CameraOff } from "../Icons";
 import { StudentTile, TeacherTile } from "../Tiles";
 
@@ -48,7 +48,7 @@ export function Lobby({
   return (
     <main className="mx-auto flex min-h-dvh max-w-6xl flex-col px-5 py-6 sm:px-8">
       <header className="flex items-center gap-2.5">
-        <MugMark className="size-8" />
+        <LogoMark className="size-8" />
         <span className="text-lg font-semibold tracking-tight">Office Hours</span>
       </header>
       <div className="grid flex-1 items-center gap-10 py-8 lg:grid-cols-[1.4fr_1fr]">

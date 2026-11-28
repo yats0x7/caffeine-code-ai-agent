@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { ClientLesson } from "@/lib/schema";
-import { MugMark } from "../Professor";
+import { LogoMark } from "../LogoMark";
 import { ArrowRight } from "../Icons";
 
 export function PreQuiz({
@@ -28,7 +28,7 @@ export function PreQuiz({
   return (
     <main className="mx-auto flex min-h-dvh max-w-2xl flex-col px-6 py-6">
       <header className="flex items-center gap-2.5">
-        <MugMark className="size-8" />
+        <LogoMark className="size-8" />
         <span className="font-semibold">{lesson.title}</span>
       </header>
       <div className="flex flex-1 flex-col justify-center py-10">

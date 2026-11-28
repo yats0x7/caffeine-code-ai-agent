@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { MugMark } from "../Professor";
+import { LogoMark } from "../LogoMark";
 import { TeacherTile } from "../Tiles";
 import { ArrowRight, FileText, Upload } from "../Icons";
 
@@ -43,7 +43,7 @@ export function UploadScreen({
   return (
     <main className="mx-auto flex min-h-dvh max-w-6xl flex-col px-5 py-6 sm:px-8">
       <header className="flex items-center gap-2.5">
-        <MugMark className="size-8" />
+        <LogoMark className="size-8" />
         <span className="text-lg font-semibold tracking-tight">Office Hours</span>
       </header>
 
