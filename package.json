@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "record:sample": "tsx scripts/record-sample.mts"
+    "record:sample": "tsx scripts/record-sample.mts",
+    "models": "tsx scripts/list-models.mts"
   },
   "dependencies": {
     "katex": "^0.19.1",

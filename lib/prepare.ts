@@ -31,7 +31,7 @@ Write:
 - Board kinds: heading, points (2-4 short items), formula (KaTeX LaTeX), graph, flow (3-6 short nodes, read left to right in pairs or a chain), table (max 5 columns, 4 rows), quote, example, check.
 - Use at least one quote per lesson: copy a sentence word for word from the notes, and set source to the page like "p. 3" when the notes show [Page N] markers.
 - Use graph only for something quantitative. curves[].expr must be a math.js expression in x (for example "x^2", "2*x+1", "log2(x)", "sin(x)"). Keep xMin and xMax sensible for the curve.
-- End every concept with a check step: one question, 3-4 options, the correct answerIndex (0-based) and a one-sentence spoken explanation.
+- End every concept with a check step: one question, 3-4 options, the correct answerIndex (0-based) and a one-sentence spoken explanation. On a check step, "say" only asks the question out loud (for example "Quick check: ...?") and never hints at or gives the answer. The explanation is spoken after the student picks, so it must not start with "That's right" or "The correct answer is"; just explain why.
 - Examples should be concrete and relatable to Indian college students. Do not invent facts that contradict the notes.
 - quiz: exactly 3 multiple-choice questions with 4 options each that test the concepts. These are asked before and after the lesson, so make them answerable only if the concept was understood.
 - outro: 1-2 encouraging spoken sentences.
@@ -48,7 +48,7 @@ export async function draftLesson(notes: string) {
   return res.output_parsed;
 }
 
-async function speak(text: string) {
+export async function speak(text: string) {
   const res = await openai().audio.speech.create({
     model: config.ttsModel,
     voice: config.ttsVoice,

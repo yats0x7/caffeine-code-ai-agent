@@ -39,7 +39,7 @@ const AnswerSchema = z.object({
 
 export async function answerLive(lesson: Lesson, stepId: string | null, question: string) {
   const res = await openai().responses.parse({
-    model: config.textModel,
+    model: config.answerModel,
     instructions: `You are the student's teacher in a one-on-one call. Answer their question in 1-3 short spoken sentences, based on their notes. If a board item would help (a formula, graph, example, points), include one; otherwise board is null. Graph expressions use math.js syntax in x.\n\n${teacherContext(lesson, stepId)}`,
     input: question,
     text: { format: zodTextFormat(AnswerSchema, "answer") },

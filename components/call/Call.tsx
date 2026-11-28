@@ -305,6 +305,7 @@ export function Call({
         say?: string;
         board?: BoardStep | null;
         clips?: string[];
+        audioUrl?: string;
         error?: string;
       };
       if (!res.ok || !body.say) throw new Error(body.error ?? "No answer came back");
@@ -319,7 +320,7 @@ export function Call({
           if ((await voice().play(lesson.audio[c], body.say)) === "stopped") break;
         }
       } else {
-        await voice().play(undefined, body.say);
+        await voice().play(body.audioUrl, body.say);
       }
     } catch (e) {
       if (gen !== askGen.current) return;

@@ -50,7 +50,7 @@ ${teacherContext(lesson, body.stepId ?? null)}`;
           input: {
             turn_detection: { type: "server_vad" },
             noise_reduction: { type: "near_field" },
-            transcription: { model: "gpt-4o-mini-transcribe" },
+            transcription: { model: config.transcribeModel },
           },
           output: { voice: config.ttsVoice },
         },

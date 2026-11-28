@@ -1,6 +1,6 @@
 import { answerFromLesson, answerLive } from "@/lib/ask";
 import { isLive } from "@/lib/config";
-import { friendlyError } from "@/lib/prepare";
+import { friendlyError, speak } from "@/lib/prepare";
 import { limited, tooMany } from "@/lib/rate-limit";
 import { getLesson, isLessonId } from "@/lib/store";
 
@@ -21,7 +21,13 @@ export async function POST(req: Request) {
   }
   if (limited(req, "ask", 60, 10 * 60_000)) return tooMany();
   try {
-    return Response.json(await answerLive(lesson, body.stepId ?? null, question));
+    const answer = await answerLive(lesson, body.stepId ?? null, question);
+    // speak it in the lesson's own voice; if that fails the browser reads it instead
+    const audio = await speak(answer.say).catch(() => null);
+    return Response.json({
+      ...answer,
+      audioUrl: audio ? `data:audio/mpeg;base64,${audio.toString("base64")}` : undefined,
+    });
   } catch (err) {
     return Response.json({ error: friendlyError(err) }, { status: 502 });
   }

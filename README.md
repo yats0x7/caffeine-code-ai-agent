@@ -40,13 +40,15 @@ Open http://localhost:3000. Leave the key out to run the sample lesson only.
 | Variable | Default | What it does |
 | --- | --- | --- |
 | `OPENAI_API_KEY` | none | Turns on real lessons and live voice. Server side only. |
-| `OPENAI_TEXT_MODEL` | `gpt-5.4-mini` | Writes the lesson and typed answers |
-| `OPENAI_TTS_MODEL` | `gpt-4o-mini-tts` | Records the lesson audio |
+| `OPENAI_TEXT_MODEL` | `gpt-5.6-sol` | Writes the lesson, once per upload |
+| `OPENAI_ANSWER_MODEL` | `gpt-5.6-terra` | Typed answers during the call |
+| `OPENAI_TTS_MODEL` | `gpt-4o-mini-tts-2025-12-15` | Records the lesson audio |
 | `OPENAI_TTS_VOICE` | `marin` | Used for recorded lessons and live answers, so the voice never changes mid-call |
-| `OPENAI_REALTIME_MODEL` | `gpt-realtime-2.1-mini` | Live questions |
+| `OPENAI_REALTIME_MODEL` | `gpt-realtime-2.1` | Live questions. `gpt-realtime-2.1-mini` costs about a third as much |
+| `OPENAI_TRANSCRIBE_MODEL` | `gpt-transcribe` | Captions of what the student says |
 | `OFFICE_HOURS_MOCK` | unset | Set to `1` to force sample mode even with a key |
 
-Check the model names against what your OpenAI account lists. They change often.
+`npm run models` lists the models your key can use (it never prints the key).
 
 ### Cost
 
