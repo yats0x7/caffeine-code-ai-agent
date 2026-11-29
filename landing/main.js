@@ -1,5 +1,8 @@
 const REPO_URL = "https://github.com/yats0x7/caffeine-code-ai-agent";
 
+// wake the app early, it sleeps on the free plan
+fetch("https://office-hours-caffeine.onrender.com/api/config", { mode: "no-cors", keepalive: true }).catch(() => {});
+
 document.querySelectorAll("[data-repo]").forEach((a) => (a.href = REPO_URL));
 document.querySelectorAll("[data-repo-readme]").forEach((a) => (a.href = REPO_URL + "#run-it"));
 
