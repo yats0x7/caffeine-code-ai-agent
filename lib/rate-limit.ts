@@ -29,3 +29,22 @@ export function limited(req: Request, bucket: string, max: number, windowMs: num
 export function tooMany() {
   return Response.json({ error: "Too many requests. Wait a few minutes and try again." }, { status: 429 });
 }
+
+// One cap for everybody, so a public link can't run up the OpenAI bill.
+// Set DAILY_LESSON_CAP / DAILY_VOICE_CAP to change it, 0 turns it off.
+const daily = new Map<string, { day: string; count: number }>();
+
+export function overDailyCap(bucket: string, envName: string, fallback: number) {
+  const max = Number(process.env[envName] ?? fallback);
+  if (!max) return false;
+  const day = new Date().toISOString().slice(0, 10);
+  const cur = daily.get(bucket);
+  const count = cur?.day === day ? cur.count : 0;
+  if (count >= max) return true;
+  daily.set(bucket, { day, count: count + 1 });
+  return false;
+}
+
+export function capReached(error: string) {
+  return Response.json({ error }, { status: 429 });
+}

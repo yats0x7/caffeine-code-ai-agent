@@ -47,12 +47,20 @@ Open http://localhost:3000. Leave the key out to run the sample lesson only.
 | `OPENAI_REALTIME_MODEL` | `gpt-realtime-2.1` | Live questions. `gpt-realtime-2.1-mini` costs about a third as much |
 | `OPENAI_TRANSCRIBE_MODEL` | `gpt-transcribe` | Captions of what the student says |
 | `OFFICE_HOURS_MOCK` | unset | Set to `1` to force sample mode even with a key |
+| `DAILY_LESSON_CAP` | `40` | New lessons per day across all visitors, `0` for no cap |
+| `DAILY_VOICE_CAP` | `150` | Voice questions per day across all visitors |
 
 `npm run models` lists the models your key can use (it never prints the key).
 
 ### Cost
 
 Preparing a lesson costs cents. Live voice runs only while a question is open, and the session closes when you go back to the lesson. Set a monthly limit on the key anyway.
+
+### Deploy
+
+`render.yaml` sets up two Render services: the app (a normal Node server, since lessons and their audio are saved to its disk) and the landing page as a static site. On Render, New > Blueprint, pick this repo, paste the OpenAI key when it asks, done.
+
+The free plan sleeps after 15 idle minutes and wipes the disk on restart, so the first visit can take close to a minute. The searching lesson in `seed/lessons/` ships with the repo, so `/?lesson=75ee92c6203a` works on a fresh server.
 
 ## Code map
 

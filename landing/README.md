@@ -8,7 +8,7 @@ python3 -m http.server 4321 -d landing
 
 Then go to http://localhost:4321.
 
-Every "Try the sample lesson" button goes through `go.html`, which is the one place the app's address lives. It points at `http://localhost:3000/` for now; change the two URLs in that file when the app is deployed.
+Every "Try the sample lesson" button goes through `go.html`, which is the one place the app's address lives. It points at the deployed app on Render. For local work, swap both URLs for `http://localhost:3000/`.
 
 ## What's in here
 

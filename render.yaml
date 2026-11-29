@@ -1,0 +1,26 @@
+services:
+  # the app: one long-running Node server, lessons live on its disk
+  - type: web
+    name: office-hours-caffeine
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/config
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: DAILY_LESSON_CAP
+        value: "40"
+      - key: DAILY_VOICE_CAP
+        value: "150"
+
+  # the landing page, plain static files
+  - type: web
+    name: office-hours-site
+    runtime: static
+    buildCommand: echo "no build"
+    staticPublishPath: landing

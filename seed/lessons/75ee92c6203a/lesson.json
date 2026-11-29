@@ -1,0 +1,270 @@
+{
+  "id": "75ee92c6203a",
+  "title": "Searching: Linear Search and Binary Search",
+  "subject": "Data Structures and Algorithms",
+  "intro": "I read your notes on searching. We’ll cover how linear search works, how binary search repeatedly halves a sorted list, and how to compare them and choose the right method.",
+  "outro": "You now have the key distinction: linear search can scan any list, while binary search gains speed from sorted order. Keep the halving idea in mind, and the code will be much easier to remember.",
+  "concepts": [
+    {
+      "id": "c0",
+      "title": "Linear search: check items one by one",
+      "steps": [
+        {
+          "id": "c0-s0",
+          "say": "Searching means finding a target in a list, such as roll number 4721 in a class list. The target may be present, absent, near the start, or near the end.",
+          "board": {
+            "kind": "example",
+            "title": "Search problem",
+            "body": "Find roll number 4721 in a class list."
+          }
+        },
+        {
+          "id": "c0-s1",
+          "say": "Linear search starts at the first item and checks each item in order. It stops when it finds the target or reaches the end.",
+          "board": {
+            "kind": "flow",
+            "nodes": [
+              "Start of list",
+              "Check current item",
+              "Target found?",
+              "Move to next item",
+              "Stop"
+            ]
+          }
+        },
+        {
+          "id": "c0-s2",
+          "say": "In the worst case, linear search checks all n items. Its time grows directly with the size of the list, but it works whether the list is sorted or unsorted.",
+          "board": {
+            "kind": "formula",
+            "latex": "T(n)=O(n)",
+            "caption": "Linear search worst-case time"
+          }
+        },
+        {
+          "id": "c0-s3",
+          "say": "Quick check: which list can be searched correctly using linear search?",
+          "board": {
+            "kind": "check",
+            "question": "Which list can be searched correctly using linear search?",
+            "options": [
+              "Only a sorted list",
+              "Only an unsorted list",
+              "Either a sorted or unsorted list",
+              "Only a list with numbers"
+            ],
+            "answerIndex": 2,
+            "explanation": "Linear search simply examines items one by one, so it does not depend on sorted order."
+          }
+        }
+      ]
+    },
+    {
+      "id": "c1",
+      "title": "Binary search: discard half each time",
+      "steps": [
+        {
+          "id": "c1-s0",
+          "say": "Binary search has one essential requirement: the list must already be sorted. Without that order, comparing with the middle cannot tell us which half to discard.",
+          "board": {
+            "kind": "quote",
+            "text": "Binary search only works on a SORTED list.",
+            "source": null
+          }
+        },
+        {
+          "id": "c1-s1",
+          "say": "Check the middle item first. If the target is smaller, keep the left half; if it is larger, keep the right half, and then repeat.",
+          "board": {
+            "kind": "flow",
+            "nodes": [
+              "Sorted list",
+              "Check middle",
+              "Compare with target",
+              "Discard one half",
+              "Repeat"
+            ]
+          }
+        },
+        {
+          "id": "c1-s2",
+          "say": "The low and high pointers mark the remaining search area. After calculating the middle, move past it using middle plus one or middle minus one, so the range always becomes smaller.",
+          "board": {
+            "kind": "points",
+            "items": [
+              "mid = (low + high) // 2",
+              "Smaller: high = mid - 1",
+              "Larger: low = mid + 1",
+              "No range left: not found"
+            ]
+          }
+        },
+        {
+          "id": "c1-s3",
+          "say": "Quick check: after the middle value is too small, which update should we make?",
+          "board": {
+            "kind": "check",
+            "question": "The middle value is smaller than the target. What should binary search do?",
+            "options": [
+              "Set low to mid plus one",
+              "Set high to mid minus one",
+              "Start again from the first item",
+              "Search both halves"
+            ],
+            "answerIndex": 0,
+            "explanation": "The target can only be to the right, so low moves to the position immediately after the middle."
+          }
+        }
+      ]
+    },
+    {
+      "id": "c2",
+      "title": "Comparing speed and choosing a search",
+      "steps": [
+        {
+          "id": "c2-s0",
+          "say": "Linear search grows steadily with the list size, while binary search grows very slowly. On this graph, every doubling adds many linear checks but only about one binary check.",
+          "board": {
+            "kind": "graph",
+            "title": "Growth of worst-case checks",
+            "xLabel": "Number of items",
+            "yLabel": "Worst-case checks",
+            "xMin": 1,
+            "xMax": 64,
+            "curves": [
+              {
+                "expr": "x",
+                "label": "Linear search"
+              },
+              {
+                "expr": "log2(x)",
+                "label": "Binary search"
+              }
+            ]
+          }
+        },
+        {
+          "id": "c2-s1",
+          "say": "The difference becomes dramatic for large lists. A million items may require a million linear checks, but only about twenty binary checks.",
+          "board": {
+            "kind": "table",
+            "headers": [
+              "List size",
+              "Linear checks",
+              "Binary checks"
+            ],
+            "rows": [
+              [
+                "16",
+                "16",
+                "4"
+              ],
+              [
+                "1,000",
+                "1,000",
+                "about 10"
+              ],
+              [
+                "1,000,000",
+                "1,000,000",
+                "about 20"
+              ]
+            ]
+          }
+        },
+        {
+          "id": "c2-s2",
+          "say": "Binary search is faster on large sorted lists, but it is not always the practical choice. For a tiny or unsorted list, linear search may be simpler and avoids sorting first.",
+          "board": {
+            "kind": "points",
+            "items": [
+              "Large and sorted: binary",
+              "Unsorted: linear",
+              "Tiny list: linear may be simpler",
+              "Never binary-search unsorted data"
+            ]
+          }
+        },
+        {
+          "id": "c2-s3",
+          "say": "Quick check: you have one small unsorted list and need to search it once. Which choice is usually simplest?",
+          "board": {
+            "kind": "check",
+            "question": "For one search in a small unsorted list, which approach is usually simplest?",
+            "options": [
+              "Binary search immediately",
+              "Linear search",
+              "Repeatedly split the unsorted list",
+              "Use binary search without comparing"
+            ],
+            "answerIndex": 1,
+            "explanation": "Linear search works directly on unsorted data, while binary search would first require a correctly sorted list."
+          }
+        }
+      ]
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What is the worst-case time complexity of linear search?",
+      "options": [
+        "O(1)",
+        "O(log n)",
+        "O(n)",
+        "O(n squared)"
+      ],
+      "answerIndex": 2,
+      "explanation": "In the worst case, linear search examines every one of the n items.",
+      "id": "quiz-0"
+    },
+    {
+      "question": "Why must a list be sorted for binary search?",
+      "options": [
+        "Sorting makes every item unique",
+        "Sorting guarantees the target exists",
+        "Order tells us which half can be discarded",
+        "Order makes the middle index constant"
+      ],
+      "answerIndex": 2,
+      "explanation": "The comparison with the middle is useful only when order identifies the half that cannot contain the target.",
+      "id": "quiz-1"
+    },
+    {
+      "question": "What happens to binary search work when the list size doubles?",
+      "options": [
+        "It usually adds about one step",
+        "It exactly doubles",
+        "It becomes constant",
+        "It increases by half the list size"
+      ],
+      "answerIndex": 0,
+      "explanation": "Binary search takes about log base two of n steps, so doubling n adds approximately one more halving step.",
+      "id": "quiz-2"
+    }
+  ],
+  "notes": "Data Structures and Algorithms, Week 4: Searching. Linear search and binary search.\n\nThe problem: find one value in a list. Example: find the roll number 4721 in a class list, or find the name \"Riya\" in a list of 1,000 students.\n\nLinear search checks every item from the start until it finds the target. In the worst case it looks at all n items. For 1,000 names that is up to 1,000 checks; for 1,000,000 names, up to 1,000,000 checks. Time complexity: O(n). It works on any list, sorted or not.\n\nBinary search only works on a SORTED list. It looks at the middle item. If the middle is the target, done. If the target is smaller, throw away the right half; if larger, throw away the left half. Repeat on the half that is left. Every step halves the search space.\n\nEveryday version: the \"guess my number between 1 and 100\" game. Guess 50. \"Higher.\" Guess 75. \"Lower.\" Guess 62. Each answer cuts the possibilities in half, so you need at most 7 guesses for 1 to 100. Finding a word in a printed dictionary works the same way: you open near the middle, not at page 1.\n\nHow many steps? Halving 1,000 gives 500, 250, 125, 63, 32, 16, 8, 4, 2, 1: about 10 steps. In general binary search needs about log2(n) steps. Time complexity: O(log n).\n\nComparison of worst-case checks:\nn = 16: linear 16, binary 4\nn = 1,000: linear 1,000, binary 10\nn = 1,000,000: linear 1,000,000, binary 20\nDoubling the list adds only ONE more step to binary search, but doubles the work for linear search.\n\nCode idea: keep two pointers, low and high. While low <= high: mid = (low + high) // 2. If arr[mid] == target, return mid. If arr[mid] < target, low = mid + 1. Else high = mid - 1. If the loop ends, the target is not there.\n\nCommon mistakes: using binary search on an unsorted list (it gives wrong answers); writing low = mid instead of mid + 1 (infinite loop); thinking binary search is always better (for a tiny or unsorted list, linear search can be simpler).\n",
+  "sample": false,
+  "createdAt": "2026-11-28T22:32:44.450Z",
+  "audio": {
+    "c0-s1": "/api/lessons/75ee92c6203a/audio/c0-s1",
+    "intro": "/api/lessons/75ee92c6203a/audio/intro",
+    "c0-s2": "/api/lessons/75ee92c6203a/audio/c0-s2",
+    "c0-s0": "/api/lessons/75ee92c6203a/audio/c0-s0",
+    "c0-s3": "/api/lessons/75ee92c6203a/audio/c0-s3",
+    "c0-s3-explain": "/api/lessons/75ee92c6203a/audio/c0-s3-explain",
+    "c1-s0": "/api/lessons/75ee92c6203a/audio/c1-s0",
+    "c1-s1": "/api/lessons/75ee92c6203a/audio/c1-s1",
+    "c1-s3": "/api/lessons/75ee92c6203a/audio/c1-s3",
+    "c1-s2": "/api/lessons/75ee92c6203a/audio/c1-s2",
+    "c1-s3-explain": "/api/lessons/75ee92c6203a/audio/c1-s3-explain",
+    "c2-s1": "/api/lessons/75ee92c6203a/audio/c2-s1",
+    "c2-s0": "/api/lessons/75ee92c6203a/audio/c2-s0",
+    "c2-s2": "/api/lessons/75ee92c6203a/audio/c2-s2",
+    "c2-s3": "/api/lessons/75ee92c6203a/audio/c2-s3",
+    "quiz-0": "/api/lessons/75ee92c6203a/audio/quiz-0",
+    "c2-s3-explain": "/api/lessons/75ee92c6203a/audio/c2-s3-explain",
+    "quiz-1": "/api/lessons/75ee92c6203a/audio/quiz-1",
+    "quiz-2": "/api/lessons/75ee92c6203a/audio/quiz-2",
+    "outro": "/api/lessons/75ee92c6203a/audio/outro"
+  }
+}

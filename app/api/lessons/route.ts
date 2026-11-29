@@ -3,7 +3,7 @@ import path from "node:path";
 import { after } from "next/server";
 import { isLive } from "@/lib/config";
 import { MAX_NOTES_CHARS, notesFromUpload, prepareLesson } from "@/lib/prepare";
-import { limited, tooMany } from "@/lib/rate-limit";
+import { capReached, limited, overDailyCap, tooMany } from "@/lib/rate-limit";
 import { sampleLesson } from "@/lib/sample-lesson";
 import { newLessonId, saveLesson, saveStatus } from "@/lib/store";
 
@@ -37,6 +37,7 @@ export async function POST(req: Request) {
   }
 
   if (limited(req, "lessons", 6, 10 * 60_000)) return tooMany();
+  if (overDailyCap("lessons", "DAILY_LESSON_CAP", 40)) return capReached("Today's free lessons are used up. Try the sample lesson, or come back tomorrow.");
 
   const file = form.get("file");
   const pasted = String(form.get("text") ?? "").trim().slice(0, MAX_NOTES_CHARS);

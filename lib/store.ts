@@ -5,6 +5,8 @@ import { randomBytes } from "node:crypto";
 import type { Lesson, LessonStatus } from "./schema";
 
 const ROOT = path.join(process.cwd(), "data", "lessons");
+// lessons committed to the repo, so a fresh server already has the demo lesson
+const SEED = path.join(process.cwd(), "seed", "lessons");
 const ID_RE = /^[a-f0-9]{12}$/;
 const SEG_RE = /^[a-z0-9-]{1,40}$/;
 
@@ -23,6 +25,11 @@ export function isSegmentId(id: string) {
 function dir(id: string) {
   if (!isLessonId(id)) throw new Error("bad lesson id");
   return path.join(ROOT, id);
+}
+
+function seedDir(id: string) {
+  dir(id);
+  return path.join(SEED, id);
 }
 
 async function writeJson(file: string, value: unknown) {
@@ -48,7 +55,10 @@ export async function saveStatus(id: string, status: LessonStatus) {
 }
 
 export async function getStatus(id: string) {
-  return readJson<LessonStatus>(path.join(dir(id), "status.json"));
+  return (
+    (await readJson<LessonStatus>(path.join(dir(id), "status.json"))) ??
+    readJson<LessonStatus>(path.join(seedDir(id), "status.json"))
+  );
 }
 
 export async function saveLesson(lesson: Lesson) {
@@ -57,7 +67,10 @@ export async function saveLesson(lesson: Lesson) {
 }
 
 export async function getLesson(id: string) {
-  return readJson<Lesson>(path.join(dir(id), "lesson.json"));
+  return (
+    (await readJson<Lesson>(path.join(dir(id), "lesson.json"))) ??
+    readJson<Lesson>(path.join(seedDir(id), "lesson.json"))
+  );
 }
 
 export function audioFile(id: string, segment: string) {
@@ -74,6 +87,6 @@ export async function readAudio(id: string, segment: string) {
   try {
     return await readFile(audioFile(id, segment));
   } catch {
-    return null;
+    return readFile(path.join(seedDir(id), "audio", `${segment}.mp3`)).catch(() => null);
   }
 }
