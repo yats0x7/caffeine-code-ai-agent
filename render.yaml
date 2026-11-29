@@ -11,6 +11,9 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "24"
+      # onnxruntime (from kokoro-js, only used by a local script) tries a GPU download on Linux
+      - key: ONNXRUNTIME_NODE_INSTALL_CUDA
+        value: skip
       - key: OPENAI_API_KEY
         sync: false
       - key: DAILY_LESSON_CAP
@@ -22,5 +25,6 @@ services:
   - type: web
     name: office-hours-site
     runtime: static
+    rootDir: landing
     buildCommand: echo "no build"
-    staticPublishPath: landing
+    staticPublishPath: .
