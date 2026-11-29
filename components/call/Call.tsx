@@ -108,6 +108,10 @@ export function Call({
   const [muted, setMuted] = useState(false);
   const [typed, setTyped] = useState("");
   const [thinking, setThinking] = useState(false);
+  // without a live voice session, the browser's own speech recognition hears the question
+  const [canHear] = useState(() => typeof window !== "undefined" && Boolean(speechRecognition()));
+  const [listening, setListening] = useState(false);
+  const hearing = useRef<SpeechRecognitionLike | null>(null);
   const [post, setPost] = useState<(number | null)[]>(() => lesson.quiz.map(() => null));
   const [picked, setPicked] = useState<number | null>(null);
   const [picks, setPicks] = useState<Record<string, number>>({});
@@ -185,7 +189,13 @@ export function Call({
     };
   }, [item, asking, lesson, say, next, onEnd]);
 
-  useEffect(() => () => voice().stop(), []);
+  useEffect(
+    () => () => {
+      voice().stop();
+      hearing.current?.abort();
+    },
+    [],
+  );
   useEffect(
     () => () => {
       askGen.current++;
@@ -243,6 +253,7 @@ export function Call({
     const gen = ++askGen.current;
     if (!useLive) {
       setAsking("open");
+      if (!live && canHear) listen();
       return;
     }
     setAsking("connecting");
@@ -273,7 +284,52 @@ export function Call({
     }
   }
 
+  function listen() {
+    const Rec = speechRecognition();
+    if (!Rec || hearing.current) return;
+    // don't let the teacher's own voice get heard as a question
+    voice().stop();
+    const rec = new Rec();
+    rec.lang = navigator.language || "en-IN";
+    rec.interimResults = true;
+    rec.onresult = (e) => {
+      if (hearing.current !== rec) return;
+      const r = e.results[e.results.length - 1];
+      const text = r[0].transcript.trim();
+      setTyped(text);
+      if (r.isFinal && text) sendTyped(text);
+    };
+    rec.onerror = (e) => {
+      if (hearing.current !== rec || e.error === "no-speech" || e.error === "aborted") return;
+      setAskError(
+        e.error === "not-allowed" || e.error === "service-not-allowed"
+          ? "Mic is blocked. You can type your question instead."
+          : "Couldn't hear that. Try again, or type your question.",
+      );
+    };
+    rec.onend = () => {
+      if (hearing.current !== rec) return;
+      hearing.current = null;
+      setListening(false);
+    };
+    hearing.current = rec;
+    setListening(true);
+    try {
+      rec.start();
+    } catch {
+      hearing.current = null;
+      setListening(false);
+    }
+  }
+
+  function stopListening() {
+    hearing.current?.abort();
+    hearing.current = null;
+    setListening(false);
+  }
+
   function backToLesson() {
+    stopListening();
     askGen.current++;
     session.current?.stop();
     session.current = null;
@@ -283,8 +339,8 @@ export function Call({
     setAsking(false);
   }
 
-  async function sendTyped() {
-    const q = typed.trim();
+  async function sendTyped(said?: string) {
+    const q = (said ?? typed).trim();
     if (!q) return;
     setTyped("");
     setCaption({ who: name || "You", text: q });
@@ -434,9 +490,11 @@ export function Call({
                     ? muted
                       ? "You're muted"
                       : "Go ahead, Prof. Mug is listening"
-                    : "Type your question"}
+                    : listening
+                      ? "Go ahead, Prof. Mug is listening"
+                      : "Type your question"}
               </h2>
-              {voiceOn && !muted && (
+              {(listening || (voiceOn && !muted)) && (
                 <span className="flex items-center gap-1.5 text-sm text-crema-2">
                   <span className="size-2 rounded-full bg-crema" />
                   Live
@@ -448,6 +506,7 @@ export function Call({
               className="flex gap-2"
               onSubmit={(e) => {
                 e.preventDefault();
+                stopListening();
                 sendTyped();
               }}
             >
@@ -460,9 +519,21 @@ export function Call({
                 onChange={(e) => setTyped(e.target.value)}
                 placeholder={voiceOn ? "Or type it here" : "Why is it n squared?"}
                 className="min-w-0 flex-1 rounded-xl border border-roast-4 bg-roast px-3 py-2.5 text-milk placeholder:text-milk-3 focus:border-milk-2 focus:outline-none"
-                autoFocus={!useLive}
+                autoFocus={!useLive && (live || !canHear)}
                 maxLength={500}
               />
+              {!live && canHear && (
+                <button
+                  type="button"
+                  onClick={listening ? stopListening : listen}
+                  disabled={thinking}
+                  aria-label={listening ? "Stop listening" : "Ask out loud"}
+                  aria-pressed={listening}
+                  className={`flex size-11 shrink-0 items-center justify-center rounded-xl text-xl disabled:opacity-40 ${listening ? "bg-crema text-roast" : "border border-roast-4 text-milk hover:border-milk-3"}`}
+                >
+                  {listening ? <Mic /> : <MicOff />}
+                </button>
+              )}
               <button
                 type="submit"
                 disabled={!typed.trim() || thinking}
@@ -574,4 +645,20 @@ export function Call({
       </footer>
     </div>
   );
+}
+
+type SpeechRecognitionLike = {
+  lang: string;
+  interimResults: boolean;
+  onresult: ((e: { results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> }) => void) | null;
+  onerror: ((e: { error: string }) => void) | null;
+  onend: (() => void) | null;
+  start(): void;
+  abort(): void;
+};
+
+function speechRecognition(): (new () => SpeechRecognitionLike) | null {
+  if (typeof window === "undefined") return null;
+  const w = window as unknown as Record<string, unknown>;
+  return (w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null) as (new () => SpeechRecognitionLike) | null;
 }

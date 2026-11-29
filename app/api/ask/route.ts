@@ -26,7 +26,9 @@ export async function POST(req: Request) {
     const audio = await speak(answer.say).catch(() => null);
     return Response.json({
       ...answer,
-      audioUrl: audio ? `data:audio/mpeg;base64,${audio.toString("base64")}` : undefined,
+      audioUrl: audio
+        ? `data:audio/${audio.subarray(0, 4).toString() === "RIFF" ? "wav" : "mpeg"};base64,${audio.toString("base64")}`
+        : undefined,
     });
   } catch (err) {
     return Response.json({ error: friendlyError(err) }, { status: 502 });

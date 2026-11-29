@@ -3,6 +3,7 @@ import { z } from "zod";
 import { zodTextFormat } from "openai/helpers/zod";
 import { config } from "./config";
 import { openai } from "./openai";
+import { geminiJson } from "./gemini";
 import { checkGraph } from "./graph-check";
 import { SAMPLE_EXTRA_LINES } from "./sample-lesson";
 import { BoardStepSchema, normalizeStep, type BoardStep, type Lesson, type Step } from "./schema";
@@ -39,9 +40,14 @@ const AnswerSchema = z.object({
 });
 
 export async function answerLive(lesson: Lesson, stepId: string | null, question: string) {
+  const instructions = `You are the student's teacher in a one-on-one call. Answer their question in 1-3 short spoken sentences, based on their notes. If a board item would help (a formula, graph, example, points), include one; otherwise board is null. Graph expressions use math.js syntax in x.\n\n${teacherContext(lesson, stepId)}`;
+  if (config.provider === "gemini") {
+    const out = await geminiJson(config.geminiAnswerModel, instructions, question, AnswerSchema, "answer");
+    return { say: out.say, board: out.board ? checkGraph(normalizeStep(out.board)) : null };
+  }
   const res = await openai().responses.parse({
     model: config.answerModel,
-    instructions: `You are the student's teacher in a one-on-one call. Answer their question in 1-3 short spoken sentences, based on their notes. If a board item would help (a formula, graph, example, points), include one; otherwise board is null. Graph expressions use math.js syntax in x.\n\n${teacherContext(lesson, stepId)}`,
+    instructions,
     input: question,
     text: { format: zodTextFormat(AnswerSchema, "answer") },
   });

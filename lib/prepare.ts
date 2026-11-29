@@ -3,9 +3,10 @@ import { extractText, getDocumentProxy } from "unpdf";
 import { zodTextFormat } from "openai/helpers/zod";
 import { config } from "./config";
 import { openai } from "./openai";
+import { geminiJson, geminiSpeak } from "./gemini";
 import { checkLessonGraphs } from "./graph-check";
 import { LessonDraftSchema, fromDraft, speechSegments, type Lesson } from "./schema";
-import { saveAudio, saveLesson, saveStatus } from "./store";
+import { forgetLesson, saveAudio, saveLesson, saveStatus } from "./store";
 
 export const MAX_NOTES_CHARS = 60_000;
 
@@ -40,6 +41,9 @@ Write:
 - Match the language of the notes.`;
 
 export async function draftLesson(notes: string) {
+  if (config.provider === "gemini") {
+    return geminiJson(config.geminiTextModel, LESSON_INSTRUCTIONS, `Student's notes:\n\n${notes}`, LessonDraftSchema, "lesson");
+  }
   const res = await openai().responses.parse({
     model: config.textModel,
     instructions: LESSON_INSTRUCTIONS,
@@ -51,6 +55,7 @@ export async function draftLesson(notes: string) {
 }
 
 export async function speak(text: string) {
+  if (config.provider === "gemini") return geminiSpeak(text);
   const res = await openai().audio.speech.create({
     model: config.ttsModel,
     voice: config.ttsVoice,
@@ -100,9 +105,15 @@ export async function prepareLesson(id: string, notes: string) {
       done,
       total: segments.length,
     });
-    await pool(segments, 4, async (seg) => {
-      await saveAudio(id, seg.id, await speak(seg.text));
-      lesson.audio[seg.id] = `/api/lessons/${id}/audio/${seg.id}`;
+    // Gemini's free tier can refuse voice requests; a line with no clip is read
+    // out by the browser instead, so a voice failure doesn't sink the lesson there.
+    const gemini = config.provider === "gemini";
+    await pool(segments, gemini ? 2 : 4, async (seg) => {
+      const clip = gemini ? await speak(seg.text).catch(() => null) : await speak(seg.text);
+      if (clip) {
+        await saveAudio(id, seg.id, clip);
+        lesson.audio[seg.id] = `/api/lessons/${id}/audio/${seg.id}`;
+      }
       done++;
       await saveStatus(id, {
         state: "preparing",
@@ -113,6 +124,10 @@ export async function prepareLesson(id: string, notes: string) {
     });
 
     await saveLesson(lesson);
+    // a lesson missing some voice clips still plays, but shouldn't be handed to the next upload
+    if (Object.keys(lesson.audio).length < new Set(segments.map((s) => s.id)).size) {
+      await forgetLesson(notes, id);
+    }
     await saveStatus(id, { state: "ready" });
   } catch (err) {
     console.error("lesson prep failed", id, err);
@@ -122,8 +137,18 @@ export async function prepareLesson(id: string, notes: string) {
 
 export function friendlyError(err: unknown) {
   const status = (err as { status?: number })?.status;
-  if (status === 401) return "The OpenAI key was rejected. Check OPENAI_API_KEY.";
-  if (status === 429) return "OpenAI rate limit or quota hit. Wait a minute or check billing.";
-  if (status === 404) return "A model in .env.local isn't available on this account.";
+  const who = config.provider === "gemini" ? "Gemini" : "OpenAI";
+  const key = config.provider === "gemini" ? "GEMINI_API_KEY" : "OPENAI_API_KEY";
+  const gemini = config.provider === "gemini";
+  const msg = err instanceof Error ? err.message : "";
+  if (status === 401 || (gemini && (status === 403 || /api key/i.test(msg)))) {
+    return `The ${who} key was rejected. Check ${key}.`;
+  }
+  if (status === 429) {
+    return gemini
+      ? "Gemini's free tier limit was hit. Wait a minute and try again."
+      : "OpenAI rate limit or quota hit. Wait a minute or check billing.";
+  }
+  if (status === 404) return "A model in the settings isn't available on this account.";
   return err instanceof Error ? err.message : "Something went wrong preparing the lesson.";
 }

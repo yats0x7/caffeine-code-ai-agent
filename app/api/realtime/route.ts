@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { teacherContext } from "@/lib/ask";
-import { config, isLive } from "@/lib/config";
+import { config, hasRealtime } from "@/lib/config";
 import { openai } from "@/lib/openai";
 import { friendlyError } from "@/lib/prepare";
 import { capReached, limited, overDailyCap, tooMany } from "@/lib/rate-limit";
@@ -12,7 +12,7 @@ const boardParams = z.toJSONSchema(z.object({ item: BoardStepSchema }));
 // Hands the browser a short-lived secret for one live voice session.
 // The real API key never leaves the server.
 export async function POST(req: Request) {
-  if (!isLive()) {
+  if (!hasRealtime()) {
     return Response.json({ error: "Live voice needs an OpenAI key." }, { status: 409 });
   }
   const body = (await req.json().catch(() => null)) as

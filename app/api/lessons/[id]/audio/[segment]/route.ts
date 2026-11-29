@@ -11,7 +11,8 @@ export async function GET(req: Request, ctx: RouteContext<"/api/lessons/[id]/aud
 
   const size = data.length;
   const headers = {
-    "Content-Type": "audio/mpeg",
+    // Gemini clips are WAV, OpenAI ones MP3
+    "Content-Type": data.subarray(0, 4).toString() === "RIFF" ? "audio/wav" : "audio/mpeg",
     "Accept-Ranges": "bytes",
     "Cache-Control": "private, max-age=31536000, immutable",
   };

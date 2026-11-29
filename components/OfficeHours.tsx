@@ -21,6 +21,7 @@ type Screen =
 export function OfficeHours() {
   const [screen, setScreen] = useState<Screen>({ name: "upload" });
   const [live, setLive] = useState<boolean | null>(null);
+  const [realtime, setRealtime] = useState(false);
   const [name, setName] = useState("");
   const [camera, setCameraState] = useState<MediaStream | null>(null);
   const cameraRef = useRef<MediaStream | null>(null);
@@ -28,8 +29,9 @@ export function OfficeHours() {
   useEffect(() => {
     fetch("/api/config")
       .then((r) => r.json())
-      .then((c: { live: boolean }) => {
+      .then((c: { live: boolean; realtime?: boolean }) => {
         setLive(c.live);
+        setRealtime(Boolean(c.realtime));
         // /?lesson=<id> reopens a lesson that was prepared earlier
         const id = new URLSearchParams(window.location.search).get("lesson");
         if (id && /^[a-f0-9]{12}$/.test(id)) setScreen({ name: "preparing", id });
@@ -101,7 +103,7 @@ export function OfficeHours() {
         <Call
           key={screen.run}
           lesson={screen.lesson}
-          live={Boolean(live)}
+          live={realtime}
           name={name}
           camera={camera}
           setCamera={setCamera}

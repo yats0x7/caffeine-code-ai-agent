@@ -5,7 +5,7 @@ import { isLive } from "@/lib/config";
 import { MAX_NOTES_CHARS, notesFromUpload, prepareLesson } from "@/lib/prepare";
 import { capReached, limited, overDailyCap, tooMany } from "@/lib/rate-limit";
 import { sampleLesson } from "@/lib/sample-lesson";
-import { newLessonId, saveLesson, saveStatus } from "@/lib/store";
+import { cachedLessonFor, getStatus, newLessonId, rememberLesson, saveLesson, saveStatus, statusAge } from "@/lib/store";
 
 export const maxDuration = 300;
 
@@ -36,9 +36,6 @@ export async function POST(req: Request) {
     return Response.json({ id, sample: true });
   }
 
-  if (limited(req, "lessons", 6, 10 * 60_000)) return tooMany();
-  if (overDailyCap("lessons", "DAILY_LESSON_CAP", 40)) return capReached("Today's free lessons are used up. Try the sample lesson, or come back tomorrow.");
-
   const file = form.get("file");
   const pasted = String(form.get("text") ?? "").trim().slice(0, MAX_NOTES_CHARS);
   let notes = pasted;
@@ -66,7 +63,22 @@ export async function POST(req: Request) {
     );
   }
 
+  // same notes as an earlier upload: reuse that lesson instead of making a new one
+  const cachedId = await cachedLessonFor(notes);
+  if (cachedId) {
+    const state = (await getStatus(cachedId))?.state;
+    // a "preparing" lesson that stopped moving died with a restart; make a fresh one
+    const alive = state === "preparing" && (await statusAge(cachedId)) < 6 * 60;
+    if (state === "ready" || alive) {
+      return Response.json({ id: cachedId, sample: false, cached: true });
+    }
+  }
+
+  if (limited(req, "lessons", 6, 10 * 60_000)) return tooMany();
+  if (overDailyCap("lessons", "DAILY_LESSON_CAP", 40)) return capReached("Today's free lessons are used up. Try the sample lesson, or come back tomorrow.");
+
   await saveStatus(id, { state: "preparing", stage: "Reading your notes", done: 0, total: 1 });
+  await rememberLesson(notes, id);
   after(() => prepareLesson(id, notes));
   return Response.json({ id, sample: false });
 }

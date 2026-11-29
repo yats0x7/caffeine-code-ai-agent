@@ -12,8 +12,13 @@ Built for Caffeine Code (GDG Rishihood University), EdTech track.
 4. You join the call. Prof. Mug opens full screen, then shrinks to a side tile and "presents" the board. Each step writes itself onto the board while its audio plays.
 5. Hit Ask. The lesson pauses and a live voice session opens (OpenAI Realtime over WebRTC). The teacher can put a formula, graph or example on the board while answering. Hit "Back to lesson" and it picks up where it stopped.
 6. The same 3 questions come back at the end, and the summary shows before against after.
+7. The summary has a share link. Only whoever prepares a lesson uses a key; anyone with the link watches it free, so one teacher or one student can prepare it for the whole class.
 
-Without an OpenAI key the app still runs end to end on a bundled sample lesson (Big-O notation). Its audio was recorded with Kokoro, an open-source voice model, so the no-key demo doesn't sound robotic. Typed questions in that mode get answered from the prepared lesson.
+The same notes uploaded twice don't get prepared twice. The server hashes the extracted text (ignoring case, spacing and page markers) and hands back the lesson it already made, instantly and without using the daily cap. A failed lesson is never reused. Notes that are only similar still get their own lesson, since the point is teaching from your notes, not someone else's.
+
+No OpenAI key? A free Gemini key from Google AI Studio works too (`GEMINI_API_KEY`). Gemini writes the lesson, answers questions and records the voice. If a voice request gets refused on the free tier, that line is read out by the browser instead, so the lesson still plays. Spoken questions are heard by the browser's own speech recognition (Chrome and Edge) and answered by Gemini; the live voice session is OpenAI only.
+
+Without any key the app still runs end to end on a bundled sample lesson (Big-O notation). Its audio was recorded with Kokoro, an open-source voice model, so the no-key demo doesn't sound robotic. Typed questions in that mode get answered from the prepared lesson.
 
 ## Run it
 
@@ -40,6 +45,12 @@ Open http://localhost:3000. Leave the key out to run the sample lesson only.
 | Variable | Default | What it does |
 | --- | --- | --- |
 | `OPENAI_API_KEY` | none | Turns on real lessons and live voice. Server side only. |
+| `GEMINI_API_KEY` | none | Free key from Google AI Studio. Used when there is no OpenAI key |
+| `AI_PROVIDER` | auto | Set to `gemini` to use Gemini even when an OpenAI key is set |
+| `GEMINI_TEXT_MODEL` | `gemini-3.6-flash` | Writes the lesson on Gemini |
+| `GEMINI_ANSWER_MODEL` | `gemini-3.5-flash-lite` | Typed and spoken answers on Gemini |
+| `GEMINI_TTS_MODEL` | `gemini-3.8-flash-tts` | Records the lesson audio on Gemini |
+| `GEMINI_TTS_VOICE` | `Kore` | Gemini voice name |
 | `OPENAI_TEXT_MODEL` | `gpt-5.6-sol` | Writes the lesson, once per upload |
 | `OPENAI_ANSWER_MODEL` | `gpt-5.6-terra` | Typed answers during the call |
 | `OPENAI_TTS_MODEL` | `gpt-4o-mini-tts-2025-12-15` | Records the lesson audio |
@@ -58,7 +69,7 @@ Preparing a lesson costs cents. Live voice runs only while a question is open, a
 
 ### Deploy
 
-`render.yaml` sets up two Render services: the app (a normal Node server, since lessons and their audio are saved to its disk) and the landing page as a static site. On Render, New > Blueprint, pick this repo, paste the OpenAI key when it asks, done.
+`render.yaml` sets up two Render services: the app (a normal Node server, since lessons and their audio are saved to its disk) and the landing page as a static site. On Render, New > Blueprint, pick this repo, paste the OpenAI key (or leave it blank and set `GEMINI_API_KEY`) when it asks, done.
 
 The free plan sleeps after 15 idle minutes and wipes the disk on restart, so the first visit can take close to a minute. The searching lesson in `seed/lessons/` ships with the repo, so `/?lesson=75ee92c6203a` works on a fresh server.
 

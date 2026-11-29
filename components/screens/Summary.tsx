@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import type { ClientLesson } from "@/lib/schema";
 import { LogoMark } from "../LogoMark";
 import { Check, Cross, Rewind, Upload } from "../Icons";
@@ -14,6 +15,59 @@ function Mark({ ok, skipped }: { ok: boolean; skipped: boolean }) {
     <span className="inline-flex items-center gap-1 text-negative">
       <Cross className="size-4" /> Wrong
     </span>
+  );
+}
+
+function LinkIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />
+      <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
+    </svg>
+  );
+}
+
+function ShareLesson({ id }: { id: string }) {
+  const [copied, setCopied] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (timer.current) clearTimeout(timer.current);
+  }, []);
+
+  async function copy() {
+    const url = `${window.location.origin}/?lesson=${id}`;
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      // no clipboard access (http, old browser): let them copy it by hand
+      window.prompt("Copy this link", url);
+      return;
+    }
+    setCopied(true);
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setCopied(false), 2000);
+  }
+
+  return (
+    <div className="mt-6">
+      <button
+        onClick={copy}
+        className="inline-flex items-center gap-2 rounded-full border border-roast-4 px-6 py-3 font-medium text-milk hover:border-milk-3"
+      >
+        {copied ? <Check className="size-5" /> : <LinkIcon className="size-5" />}
+        <span aria-live="polite">{copied ? "Link copied" : "Share this lesson"}</span>
+      </button>
+      <p className="mt-2 text-sm text-milk-3">Anyone with this link can watch it free. No upload, no sign-in.</p>
+    </div>
   );
 }
 
@@ -110,6 +164,7 @@ export function Summary({
             <Upload className="size-5" /> New notes
           </button>
         </div>
+        <ShareLesson id={lesson.id} />
       </section>
     </main>
   );

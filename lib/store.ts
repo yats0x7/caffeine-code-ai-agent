@@ -1,12 +1,15 @@
 import "server-only";
-import { mkdir, readFile, writeFile, rename } from "node:fs/promises";
+import { mkdir, readFile, writeFile, rename, rm, stat } from "node:fs/promises";
 import path from "node:path";
-import { randomBytes } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
+import { config } from "./config";
 import type { Lesson, LessonStatus } from "./schema";
 
 const ROOT = path.join(process.cwd(), "data", "lessons");
 // lessons committed to the repo, so a fresh server already has the demo lesson
 const SEED = path.join(process.cwd(), "seed", "lessons");
+// notes hash -> lesson id, so the same notes uploaded twice reuse one lesson
+const CACHE = path.join(process.cwd(), "data", "cache");
 const ID_RE = /^[a-f0-9]{12}$/;
 const SEG_RE = /^[a-z0-9-]{1,40}$/;
 
@@ -89,4 +92,33 @@ export async function readAudio(id: string, segment: string) {
   } catch {
     return readFile(path.join(seedDir(id), "audio", `${segment}.mp3`)).catch(() => null);
   }
+}
+
+function notesKey(notes: string) {
+  // case is kept: n and N can mean different things in maths notes
+  const norm = notes.replace(/\[Page \d+\]/g, " ").replace(/\s+/g, " ").trim();
+  // keyed per provider, so switching keys doesn't serve the other provider's lesson
+  return createHash("sha256").update(`${config.provider}\n${norm}`).digest("hex");
+}
+
+export async function cachedLessonFor(notes: string) {
+  const hit = await readJson<{ id: string }>(path.join(CACHE, `${notesKey(notes)}.json`));
+  return hit && isLessonId(hit.id) ? hit.id : null;
+}
+
+// seconds since the status last changed; prep updates it after every clip
+export async function statusAge(id: string) {
+  const s = await stat(path.join(dir(id), "status.json")).catch(() => null);
+  return s ? (Date.now() - s.mtimeMs) / 1000 : Infinity;
+}
+
+// only if the entry still points at this lesson; a newer upload may have replaced it
+export async function forgetLesson(notes: string, id: string) {
+  if ((await cachedLessonFor(notes)) !== id) return;
+  await rm(path.join(CACHE, `${notesKey(notes)}.json`), { force: true });
+}
+
+export async function rememberLesson(notes: string, id: string) {
+  await mkdir(CACHE, { recursive: true });
+  await writeJson(path.join(CACHE, `${notesKey(notes)}.json`), { id });
 }
