@@ -69,6 +69,7 @@ img, video { display: block; max-width: 100%; height: auto; }
 ::selection { background: var(--crema); color: var(--ground); }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 .tabular { font-variant-numeric: tabular-nums; }
+.nowrap { white-space: nowrap; }
 .vh {
   position: absolute !important; width: 1px; height: 1px; overflow: hidden; /* taste-skill-ignore: visually hidden text */
   clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
@@ -312,7 +313,7 @@ html:not(.js) .board__paper img[data-show="graph"] { opacity: 1; transform: none
 .field__text { position: absolute; top: calc(var(--m) * 3); left: var(--c8); width: 34ch; font-size: 18px; line-height: 1.5; }
 .field__phrase {
   position: absolute; left: var(--m); bottom: var(--m);
-  font: 700 var(--t-xl)/0.92 var(--hand); letter-spacing: -0.01em;
+  font: 700 var(--t-xl)/0.92 var(--hand); letter-spacing: -0.02em;
 }
 .field--paper .field__text { left: var(--m); }
 .field__pic { position: absolute; left: var(--c8); right: var(--m); bottom: calc(var(--m) * 2); }
@@ -448,6 +449,8 @@ html:not(.js) .board__paper img[data-show="graph"] { opacity: 1; transform: none
   .room { inset: 0; }
   .door { position: relative; padding: 9vw 0 12vw; }
   .door__knob { top: auto; bottom: 22%; }
+  .door__panel--bottom { bottom: 5%; }
+  .hero__doorway { overflow: hidden; }
   .notice { position: relative; left: auto; top: auto; width: 82%; margin: 0 0 0 5%; padding: 26px 20px 24px; }
   .chips { gap: 10px; margin-top: 22px; }
   [data-ui].chip { transform: none; height: 52px; padding: 0 16px 0 14px; gap: 10px; }
